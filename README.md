@@ -1,30 +1,29 @@
-# Swiss Pharma · Projekt & Einkommen
+# SwissWork · Arbeiten in der Schweiz
 
-Statisches Entscheidungsdashboard für ein Schweizer Pharma-Bauprojekt mit persönlichen Vertragsangeboten und Vergleich von sechs Erwerbsmodellen. Es läuft ohne Konto, Framework, Datenbank, externe API oder kostenpflichtigen Dienst.
+Ein einfacher Angebotsvergleich für ein Schweizer Projekt. SwissWork stellt die Schweizer Anstellung, die Einzelfirma, die Schweizer GmbH und einen Auftrag über eine bestehende deutsche UG gegenüber. Eine Einführungsseite, ein Rechner und der aufklappbare Ratgeber bilden zusammen eine statische Website.
 
-## Lokal starten und testen
+## Lokal starten
 
-Im Projektordner `python3 -m http.server 8000 --bind 127.0.0.1` starten und [127.0.0.1:8000](http://127.0.0.1:8000/) öffnen. Die Adresse ist nur lokal erreichbar. Für Regressionstests `python3 tests/run.py` ausführen. Das Testskript startet Chromium oder Chrome mit einem temporären Profil. Mit `CHROME_BIN` lässt sich ein anderer Chromium-Pfad angeben.
+Im Projektordner ausführen:
 
-## Architektur
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-- `index.html` enthält Navigation, Struktur und redaktionelle Hinweise.
-- `style.css` definiert die Desktop-, Mobil-, Dunkel- und Druckansicht.
-- `model.js` enthält Eingabedefinitionen, Kalenderlogik und gemeinsame Kostenfunktionen.
-- `script.js` berechnet den Vergleich und verwaltet das laufende Profil.
-- `dashboard.js` ergänzt amtliche Marktindikatoren, Szenarien, Diagramme, Empfehlung und Export.
-- [BERECHNUNGEN.md](BERECHNUNGEN.md) dokumentiert Formeln, Quellen und Grenzen.
+Dann [http://127.0.0.1:8000/](http://127.0.0.1:8000/) öffnen. Es gibt keine Installation, Registrierung oder externe Abhängigkeit. Eingaben und Checkliste werden auf diesem Gerät gespeichert. «Eingaben und Checkliste zurücksetzen» entfernt die SwissWork-Daten aus diesem Browser. Die frühere Dashboard-Version verwendet einen separaten Speicherschlüssel.
 
-Die JavaScript-Dateien werden in dieser Reihenfolge geladen: Modell, Rechner, Dashboard. Die Website enthält keine Drittanbieter-Ressourcen. Behördenlinks öffnen separate Seiten, denen keine Formulareingaben übergeben werden.
+- `index.html`: Seitenstruktur und Bereiche
+- `style.css`: Layout, Farbschemata, Smartphone- und Druckansicht
+- `model.js`: reine Berechnungsfunktionen und Beispielwerte
+- `dashboard.js`: Texte, Vergleichskriterien und amtliche Quellen
+- `script.js`: Formular, Ergebnisse, Animationen und lokaler Speicher
 
-## Arbeiten mit dem Dashboard
+## Berechnung und Tests
 
-Die Beispielwerte können mit persönlichen Angeboten überschrieben werden. Im Szenariovergleich bis zu 30 Angebote mit unterschiedlichen Modellen speichern. Die Entscheidungshilfe berücksichtigt nur Varianten, deren rechtliche Plausibilität selbst als geprüft markiert wurde. Änderungen werden lokal im Browser gespeichert. JSON sichert die Eingaben und Szenarien, CSV exportiert die Vergleichsergebnisse. Die browserbasierte Druckfunktion erstellt einen PDF-Bericht oder eine einzelne Verhandlungsübersicht.
+Die Startwerte sind Modellbeispiele. Persönliche Steuern und Abgaben aus einem amtlichen Rechner oder einem Angebot kannst du in den erweiterten Einstellungen eingeben. Die UG bleibt ohne bestätigte Privatwerte offen. Die [Berechnungsdokumentation](BERECHNUNGEN.md) beschreibt Eingaben, Formeln, Rechtsquellen und Grenzen.
 
-## Quellen pflegen
-
-Die Datenstände für Lohnstatistik, Mietstatistik und Sozialbeiträge sind getrennt. Branchenwerte stehen in `marketData` in `dashboard.js`. Dort nur belegte Werte ergänzen und Erhebungsjahr, Definition sowie Link konsistent aktualisieren. Beitragssätze und Plafond vor einem Jahreswechsel anhand der amtlichen Übersicht kontrollieren. Abweichungen lassen sich im Dashboard je Projekt erfassen. Standort, Steuersätze und Behördenlinks aktualisieren, bevor das Quellenstand-Datum geändert wird.
+`python3 tests/run.py` startet die lokalen Rechen- und Oberflächentests in Chrome oder Chromium mit einem temporären Profil. Bei Bedarf den Browserpfad mit `CHROME_BIN` angeben.
 
 ## GitHub Pages
 
-Nach lokaler Prüfung und Freigabe Netzwerkdateien, Dokumentation und Tests in `main` übernehmen. **Settings → Pages → Deploy from a branch → main → / (root)**. Lokale HTML-Backups, persönliche JSON-/CSV-Dateien und temporäre Browserprofile nicht veröffentlichen. Nach dem Build [Dashboard](https://ap-motion17.github.io/bauleiter-dashboard/) öffnen und das Rendern der Diagramme und Eingabefelder prüfen.
+Die statischen Dateien liegen im Stammverzeichnis, alle Verweise sind relativ. Für die Veröffentlichung nach Freigabe die Projektdateien auf `main` übernehmen. GitHub Pages verwendet **Deploy from a branch → main → / (root)**. Keine privaten Angebote, Browserdaten, lokalen Arbeitskopien oder Backups veröffentlichen. Danach die [öffentliche Seite](https://ap-motion17.github.io/bauleiter-dashboard/) öffnen und die neue Überschrift, vier Karten und eine Live-Berechnung prüfen.

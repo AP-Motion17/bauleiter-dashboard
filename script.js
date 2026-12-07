@@ -1,391 +1,414 @@
-const groups = [
-  ['Projekt und Wohnsitz', [
-    ['months', 'Projektdauer (Monate)', 12, 1, 60],
-    ['days', 'Verrechenbare Tage pro Jahr', 210, 0, 366],
-    ['hours', 'Stunden pro Tag', 8.5, 0, 24],
-    ['place', 'Projektort / Kanton', 'Noch offen'],
-    ['res', 'Wohnsitz / Rückkehr', 'Wochenaufenthalt CH, Wohnsitz DE', ['Wochenaufenthalt CH, Wohnsitz DE', 'Wohnsitz CH', 'Tägliches Pendeln DE', 'Noch offen']],
-    ['age', 'Alter', 45, 18, 100],
-    ['family', 'Familienstand', 'Offen', ['Offen', 'Ledig', 'Verheiratet', 'Andere']],
-    ['kids', 'Kinder', 0, 0, 20],
-    ['nights', 'Berufliche Nichtrückkehrtage im Projekt', 180, 0, 1825],
-    ['currency', 'CHF je EUR (für EUR-Angebote)', 0.95, 0.01, 10]
-  ]],
-  ['Anstellung', [
-    ['salary', 'Jahresbruttolohn inkl. 13. / Bonus', 140000],
-    ['ahv', 'AHV/IV/EO Arbeitnehmer %', 5.3, 0, 100],
-    ['alv', 'ALV % bis CHF 148’200 jährlich', 1.1, 0, 100],
-    ['pk', 'Eigener PK-Beitrag pro Jahr', 10000],
-    ['acc', 'Weitere Lohnabzüge %', 1, 0, 100],
-    ['etax', 'Effektive Gesamt-Einkommenssteuer % (Modell)', 20, 0, 100],
-    ['ereimb', 'Netto-Spesen / Arbeitgebererstattung pro Monat', 0]
-  ]],
-  ['Selbstständigkeit / Einzelfirma', [
-    ['rate', 'Stundensatz exkl. MWST', 130],
-    ['ratecur', 'Währung Honorar', 'CHF', ['CHF', 'EUR']],
-    ['biz', 'Geschäftskosten pro Jahr (Buchhaltung, Haftpflicht, IT usw.)', 12000],
-    ['setup', 'Einmalige Gründungskosten', 500],
-    ['soc', 'AHV und übrige Sozialabgaben % (Modellwert)', 11, 0, 100],
-    ['ret', 'Eigene Vorsorge pro Jahr', 15000],
-    ['stax', 'Effektive Gesamt-Einkommenssteuer % (Modell)', 25, 0, 100],
-    ['sreimb', 'Netto-Kostenersatz pro Monat, zusätzlich zum Honorar', 0]
-  ]],
-  ['GmbH / deutsche UG – optionaler Vergleich', [
-    ['grate', 'GmbH-Stundensatz in CHF exkl. MWST', 130],
-    ['gpk', 'Eigener PK-Beitrag GmbH pro Jahr', 10000],
-    ['gacc', 'Weitere Lohnabzüge GmbH %', 1, 0, 100],
-    ['gcost', 'GmbH Geschäftskosten pro Jahr', 16000],
-    ['gsetup', 'GmbH Gründungskosten einmalig', 2500],
-    ['gsalary', 'Eigener GmbH Jahresbruttolohn', 130000],
-    ['gpay', 'Arbeitgeberabgaben inkl. PK % (pauschal)', 15, 0, 100],
-    ['gtax', 'GmbH effektive Gewinnsteuer %', 15, 0, 100],
-    ['gpers', 'Persönliche effektive Lohnsteuer %', 20, 0, 100],
-    ['divtax', 'Effektive persönliche Dividendensteuer %', 20, 0, 100],
-    ['dist', 'Ausschüttungsanteil des Nachsteuergewinns %', 100, 0, 100],
-    ['ugnet', 'UG: persönlicher Nettozufluss je Projekt in CHF (leer = offen)', null, -100000000, 100000000]
-  ]],
-  ['Monatliche private Kosten (alle Modelle)', [
-    ['rent', 'Wohnung / Serviced Apartment', 2000],
-    ['travel', 'Heimfahrten Deutschland', 400],
-    ['food', 'Verpflegung / Alltag', 800],
-    ['health', 'Krankenversicherung', 450],
-    ['other', 'Weitere Kosten inkl. laufender DE-Wohnkosten', 150]
-  ]],
-];
-const checks = [
-  'Schriftliches Lohnangebot inkl. 13. Monatslohn und Bonus',
-  'Dienstleistungsvertrag mit Honorar exkl. MWST und Leistungsumfang',
-  'Mindeststunden, Laufzeit, Kündigung und Verlängerung',
-  'Ferien, Feiertage, Überstunden und Ausfallzeiten',
-  'Unterkunft, Heimfahrten, Verpflegung und Spesen',
-  'Bewilligung beim zuständigen Kanton schriftlich klären',
-  'Selbstständigkeit / Personalverleih rechtlich prüfen',
-  'DBA-Ansässigkeit, Quellensteuer und Betriebsstätte prüfen',
-  'Sozialversicherung / A1 und Krankenversicherung klären',
-  'Berufshaftpflicht, Haftungsgrenzen und Zahlungsfristen',
-  'Pensionskasse, Unfallversicherung und Arbeitgeberbeiträge',
-];
-const links = [
-  ['SEM – Arbeiten in der Schweiz', 'https://www.sem.admin.ch/de/in-der-schweiz-arbeiten'],
-  ['SEM – 90-Tage-Meldeverfahren', 'https://www.sem.admin.ch/de/meldeverfahren'],
-  ['SEM – Personenfreizügigkeit FAQ', 'https://www.sem.admin.ch/de/faq-personenfreizuegigkeit'],
-  ['ESTV – offizieller Steuerrechner', 'https://www.estv.admin.ch/de/steuerrechner-steuern-berechnen'],
-  ['ESTV – Quellensteuer und Tarife', 'https://www.estv.admin.ch/de/quellensteuer'],
-  ['BMF – DBA Deutschland–Schweiz: Grenzgänger', 'https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Internationales_Steuerrecht/Staatenbezogene_Informationen/Laender_A_Z/Schweiz/2023-12-07-ansaessigkeitsbescheinigungen-und-arbeitgeberbescheinigung-ueber-die-nichtrueckkehr.pdf?__blob=publicationFile&v=4#page=10'],
-  ['SIF – DBA-Änderung ab 2026', 'https://www.sif.admin.ch/de/inkrafttreten-des-aenderungsprotokolls-zum-doppelbesteuerungsabkommen-mit-deutschland'],
-  ['AHV/IV – Beitragssätze 2026', 'https://www.ahv-iv.ch/Portals/0/adam/AHV-IV/Ypzfdm2t_km4jeHFYxWRdA/Document/Synoptische%20Tabelle%2020-1.pdf'],
-  ['AHV/IV – Beitragsrechner', 'https://www.ahv-iv.ch/de/Sozialversicherungen/Alters-und-Hinterlassenenversicherung-AHV/Online-Rechner/Selbststaendigerwerbende'],
-  ['ESTV – Mehrwertsteuer', 'https://www.estv.admin.ch/de/mehrwertsteuer'],
-  ['SECO – Entsendung und Personalverleih', 'https://www.seco.admin.ch/de/entsendung-und-mindestlohnrechner'],
-  ['KMU-Portal – Firmengründung', 'https://www.kmu.admin.ch/de/checkliste-gruendung-eines-einzelunternehmens-einer-gmbh-oder-ag'],
-  ['KMU-Portal – Schweizer GmbH', 'https://www.kmu.admin.ch/de/rechtsform-gesellschaft-mit-beschraenkter-haftung-gmbh'],
-  ['Deutschland – UG-Rücklage (§ 5a GmbHG)', 'https://www.gesetze-im-internet.de/gmbhg/__5a.html'],
-  ['SEM – Grenzgängerbewilligung', 'https://www.sem.admin.ch/de/ausweis-g-eu-efta-grenzgaengerbewilligung'],
-  ['SEM – Kantonale Migrations- und Arbeitsmarktbehörden', 'https://www.sem.admin.ch/de/kantonale-migrations-und-arbeitsmarktbehoerden'],
-  ['Deutschland – Körperschaftsteuergesetz', 'https://www.gesetze-im-internet.de/kstg_1977/BJNR025990976.html'],
-  ['Deutschland – Gewerbesteuergesetz', 'https://www.gesetze-im-internet.de/gewstg/GewStG.pdf'],
-  ['BFS – Bestandsmieten nach Kanton und Bezugsdauer', 'https://statistik.admin.ch/de/asset/36398542'],
-  ['ch.ch – Kantonale und kommunale Behörden', 'https://www.ch.ch/de/sicherheit-und-recht/behordenadressen/'],
-  ['ESTV – Amtlicher Einkommens- und Gewinnsteuerrechner', 'https://swisstaxcalculator.estv.admin.ch/?lang=de'],
-  ['BFS – Salarium', 'https://www.salarium.bfs.admin.ch/'],
-  ['SECO – Verzeichnis der bewilligten Schweizer Personaldienstleister', 'https://www.seco.admin.ch/de/private-arbeitsvermittlung-und-personalverleih'],
-  ['BSV – Sozialversicherungsbeiträge und Jahresübersichten', 'https://www.bsv.admin.ch/de/beitraege-im-ueberblick'],
-  ['Bund – Zefix Handelsregister', 'https://www.zefix.ch/de/search/entity/welcome'],
-  ['Fedlex – Schweizer Bundesrecht', 'https://www.fedlex.admin.ch/de/cc'],
-  ['EasyGov – Unternehmensanmeldung', 'https://www.easygov.swiss/'],
-  ['BAG – Krankenversicherung Grenzgänger', 'https://www.bag.admin.ch/de/krankenversicherung-grenzgaengerinnen-und-grenzgaenger-in-der-schweiz'],
-  ['BAG – Prämienrechner', 'https://www.priminfo.admin.ch/'],
-  ['DVKA Deutschland – Sozialversicherung / A1', 'https://www.dvka.de/de/arbeitgeber-erwerbstaetige/antraege-finden/entsendung-ins-ausland/entsendung/entsendung-ins-ausland-detailseiten/schweiz.html'],
-  ['BMF Deutschland – Steuerrechner', 'https://www.bmf-steuerrechner.de/']];
+'use strict';
 
-const fields = groups.flatMap(([, entries]) => entries);
-const defaults = Object.fromEntries(fields.map(([id, , value]) => [id, value]));
-const storageKey = 'bauleiter-v1';
-const money = new Intl.NumberFormat('de-CH', {
-  style: 'currency', currency: 'CHF', maximumFractionDigits: 0,
-});
-const hourlyMoney = currency => new Intl.NumberFormat('de-CH', {
-  style: 'currency', currency,
-});
-const el = id => document.getElementById(id);
-const fmt = value => value == null ? '–' : money.format(value);
-const status = message => { el('status').textContent = message; };
+const element = id => document.getElementById(id);
+const money = new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF', maximumFractionDigits: 0 });
+const number = new Intl.NumberFormat('de-CH', { maximumFractionDigits: 1 });
+const fmt = value => value == null ? 'Offen' : money.format(value);
+const escapeText = value => String(value).replace(/[&<>"']/g, ch =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const storageKey = 'swisswork-v1';
+const themeKey = 'swisswork-theme';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const field = (key, title, options = {}) => ({ key, title, ...options });
+const option = (value, label = value) => [value, label];
+const cantonOptions = ['', 'AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW',
+  'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH'].map(value => option(value, value || 'Noch offen'));
+const mainGroups = [
+  ['Projekt', [
+    field('canton', 'Arbeitskanton', { options: cantonOptions }),
+    field('home', 'Geplanter Wohnort oder Wohnkanton', { type: 'text', placeholder: 'z. B. Basel' }),
+    field('months', 'Projektdauer in Monaten', { min: 1, max: 60, step: 1 }),
+    field('weekHours', 'Arbeitsstunden pro Woche', { max: 100 }),
+    field('days', 'Verrechenbare Tage pro Jahr', { max: 366, step: 1 }),
+  ]],
+  ['Schweizer Anstellung', [
+    field('salaryPeriod', 'Lohnperiode', { options: [option('year', 'Pro Jahr'), option('month', 'Pro Monat')] }),
+    field('salary', 'Bruttolohn in CHF', { hint: 'Jahreslohn bereits inkl. 13. Monatslohn. Bonus nur erfassen, wenn er nicht enthalten ist.' }),
+    field('payCount', 'Anzahl Monatslöhne', { options: [option(12), option(13)] }),
+    field('bonus', 'Zusätzlicher Bonus pro Jahr in CHF', { step: 1 }),
+    field('accommodation', 'Unterkunftsbeitrag pro Monat in CHF', { step: 1, hint: 'Bei voller Übernahme die ganze Miete eintragen.' }),
+    field('expenses', 'Weitere Netto-Spesen pro Monat in CHF', { step: 1, hint: 'Ohne Unterkunftsbeitrag.' }),
+  ]],
+  ['Selbstständigkeit', [
+    field('rateUnit', 'Honorarperiode', { options: [option('hour', 'Pro Stunde'), option('day', 'Pro Tag')] }),
+    field('rate', 'Ansatz ohne MWST'),
+    field('currency', 'Honorarwährung', { options: ['CHF', 'EUR'].map(value => option(value)) }),
+    field('billable', 'Verrechenbare Stunden im ganzen Projekt', { placeholder: 'Automatisch', hint: 'Leer: Tage × Wochenstunden ÷ 5, anteilig zur Dauer.' }),
+    field('soleCosts', 'Jährliche Geschäftskosten in CHF', { step: 1 }),
+  ]],
+  ['Persönliche Kosten pro Monat', [
+    field('rent', 'Wohnung oder Serviced Apartment in CHF', { step: 1 }),
+    field('health', 'Krankenversicherung in CHF', { step: 1 }),
+    field('food', 'Verpflegung in CHF', { step: 1 }),
+    field('travel', 'Heimfahrten nach Deutschland in CHF', { step: 1 }),
+    field('other', 'Sonstige Ausgaben in CHF', { step: 1 }),
+  ]],
+];
+const extraGroups = [
+  ['Persönliche Situation', [
+    field('residence', 'Wohnsitz', { options: [option('', 'Noch offen'), option('DE', 'Deutschland'), option('CH', 'Schweiz')] }),
+    field('commute', 'Rückkehr nach Deutschland', { options: ['', 'Täglich', 'Wöchentlich', 'Seltener'].map(v => option(v, v || 'Noch offen')) }),
+    field('age', 'Alter', { min: 18, max: 100, step: 1, placeholder: 'Offen' }),
+    field('civil', 'Zivilstand', { options: ['', 'Ledig', 'Verheiratet', 'Andere'].map(v => option(v, v || 'Noch offen')) }),
+    field('children', 'Kinder, falls steuerlich relevant', { max: 20, step: 1, placeholder: 'Offen' }),
+  ]],
+  ['Berechnungsgrundlagen', [
+    field('year', 'Beitragsjahr', { options: Object.keys(contributionRates).map(v => option(v)), hint: 'Der gewählte Jahrgang gilt als Modell für die ganze Projektdauer.' }),
+    field('exchange', 'CHF je EUR (Beispielkurs)', { min: 0.01, max: 10, step: 0.01 }),
+  ]],
+  ['Schweizer Anstellung', [
+    field('pk', 'Persönlicher Pensionskassenbeitrag pro Jahr in CHF', { step: 1 }),
+    field('otherPayroll', 'Weitere Lohnabzüge inkl. Unfallversicherung in %', { max: 100 }),
+    field('wageTax', 'Geschätzte persönliche Steuer in %', { max: 100 }),
+    field('wageTaxCHF', 'Bestätigte persönliche Gesamtsteuer pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung' }),
+  ]],
+  ['Einzelfirma', [
+    field('soleSetup', 'Einmalige Gründungskosten in CHF'),
+    field('soleInsurance', 'Zusätzliche Versicherungen pro Jahr in CHF'),
+    field('soleAccounting', 'Zusätzliche Buchhaltung pro Jahr in CHF', { hint: 'Nur eintragen, wenn der Aufwand nicht in den Geschäftskosten steckt.' }),
+    field('soleSocial', 'Modell für Sozialabgaben in % des Gewinns', { max: 100 }),
+    field('soleSocialCHF', 'Bestätigte Sozialabgaben pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung' }),
+    field('solePension', 'Eigene Altersvorsorge pro Jahr in CHF'),
+    field('soleTax', 'Geschätzte persönliche Steuer in %', { max: 100 }),
+    field('soleTaxCHF', 'Bestätigte persönliche Gesamtsteuer pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung' }),
+  ]],
+  ['Schweizer GmbH', [
+    field('gRate', 'GmbH-Stundenansatz in CHF', { placeholder: 'Gleicher Ansatz wie Einzelfirma' }),
+    field('gSetup', 'Einmalige Gründungskosten in CHF'),
+    field('gCosts', 'Laufende Geschäftskosten pro Jahr in CHF'),
+    field('gSalary', 'Eigener Bruttolohn pro Jahr in CHF'),
+    field('gPk', 'Eigener Pensionskassenabzug pro Jahr in CHF'),
+    field('gEmployer', 'Arbeitgeberkosten in % des eigenen Lohns', { max: 100 }),
+    field('gTax', 'Geschätzte Gewinnsteuer in %', { max: 100 }),
+    field('gTaxCHF', 'Bestätigte Firmensteuer pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung' }),
+    field('distribute', 'Ausschüttungsanteil am Nachsteuergewinn in %', { max: 100 }),
+    field('gPersonalTax', 'Geschätzte persönliche Lohnsteuer in %', { max: 100 }),
+    field('gDividendTax', 'Geschätzte persönliche Dividendensteuer in %', { max: 100 }),
+    field('gPersonalCHF', 'Bestätigte persönliche Steuer inkl. Dividende pro Jahr in CHF', { placeholder: 'Optional; ersetzt beide Schätzungen' }),
+  ]],
+  ['Deutsche UG · bestätigte Beträge für das ganze Projekt', [
+    field('ugNet', 'Privater Nettozufluss vor Wohn- und Lebenshaltungskosten in CHF', { min: -1e8, placeholder: 'Offen', hint: 'Hat Vorrang vor den Einzelwerten. In CHF umrechnen.' }),
+    field('ugRevenue', 'Umsatz aus dem Schweizer Auftrag in CHF', { placeholder: 'Offen' }),
+    field('ugCosts', 'Geschäftskosten in CHF', { placeholder: 'Offen' }),
+    field('ugCorpTax', 'Unternehmenssteuern in CHF', { placeholder: 'Offen' }),
+    field('ugWage', 'Brutto-Geschäftsführerlohn in CHF', { placeholder: 'Offen' }),
+    field('ugDividend', 'Persönlich bezogene Bruttodividende in CHF', { placeholder: 'Offen' }),
+    field('ugTax', 'Persönliche Gesamtsteuern in CHF', { placeholder: 'Offen' }),
+    field('ugSocial', 'Persönliche Sozialabgaben und weitere Lohnabzüge in CHF', { placeholder: 'Offen' }),
+  ]],
+];
+
+const fields = [...mainGroups, ...extraGroups].flatMap(([, entries]) => entries);
 let state = { ...defaults };
+let checked = checkQuestions.map(() => false);
+let animation;
+let displayed = [null, null, null, null];
+let latest;
 
-function calculate(s) {
-  s = contractInputs(s);
-  const year = s.months / 12;
-  const hours = s.days * s.hours * year;
-  const exchange = s.ratecur === 'EUR' ? s.currency : 1;
-  const expenses = projectExpenses(s);
-  const living = expenses.total;
-  const pct = (amount, rate) => amount * rate / 100;
-  const tax = (base, rate) => pct(Math.max(0, base), rate);
-  const payroll = (annual, pension, other) => {
-    const periods = s.calendar.length ? s.calendar : [{ year: s.taxYear, factor: year }];
-    return periods.reduce((total, period) => {
-      const switched = s.newRateYear != null && period.year >= s.newRateYear;
-      const ahv = switched ? s.newAhv ?? s.ahv : s.ahv;
-      const alv = switched ? s.newAlv ?? s.alv : s.alv;
-      const cap = switched ? s.newAlvCap ?? s.alvCap : s.alvCap;
-      return total + (pct(annual, ahv + other) + pct(Math.min(annual, cap), alv) + pension) * period.factor;
-    }, 0);
-  };
+const paths = {
+  case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a20 20 0 0 0 18 0M12 13v2"/>',
+  tools: '<path d="M14 6a4 4 0 0 0-5 5L4 16a2.1 2.1 0 0 0 3 3l5-5a4 4 0 0 0 5-5l-2 2-2-2z"/>',
+  building: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16m-8-8c4 5 4 11 0 16m0-16c-4 5-4 11 0 16"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/>',
+  moon: '<path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>',
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 
-  const salary = s.salary * year;
-  const employeeDeductions = payroll(s.salary, s.pk, s.acc);
-  const employeeTax = s.employeeTaxCHF ?? tax(salary - employeeDeductions, s.etax);
-  const employeeReimbursement = s.ereimb * s.months;
-  const employeeNet = salary - employeeDeductions - employeeTax + employeeReimbursement - living;
-
-  const soleCosts = s.biz * year + s.setup;
-  const solePension = s.ret * year;
-  const soleReimbursement = s.sreimb * s.months;
-  function soleAt(revenue) {
-    const profit = revenue - soleCosts;
-    const deductions = tax(profit, s.soc) + solePension;
-    const incomeTax = s.soleTaxCHF ?? tax(profit - deductions, s.stax);
-    return { deductions, incomeTax, net: profit - deductions - incomeTax + soleReimbursement - living };
-  }
-  const soleRevenue = hours * s.rate * exchange;
-  const sole = soleAt(soleRevenue);
-
-  const companyRevenue = hours * s.grate;
-  const companySalary = s.gsalary * year;
-  const companyCosts = s.gcost * year + s.gsetup + pct(companySalary, s.gpay);
-  const profit = companyRevenue - companyCosts - companySalary;
-  const profitTax = s.companyTaxCHF ?? tax(profit, s.gtax);
-  const dividend = pct(Math.max(0, profit - profitTax), s.dist);
-  const retained = profit - profitTax - dividend;
-  const funding = Math.max(0, -retained);
-  const companyDeductions = payroll(s.gsalary, s.gpk, s.gacc);
-  const personalTax = s.companyPersonalTaxCHF ?? (tax(companySalary - companyDeductions, s.gpers) + pct(dividend, s.divtax));
-  const companyPayout = companySalary + dividend;
-  const companyNet = companyPayout - companyDeductions - personalTax - funding - living;
-
-  const rows = [
-    { name: 'Anstellung', gross: salary, costs: 0, payout: salary, deductions: employeeDeductions,
-      tax: employeeTax, extra: employeeReimbursement, funding: 0, net: employeeNet },
-    { name: 'Einzelfirma', gross: soleRevenue, costs: soleCosts, payout: soleRevenue - soleCosts,
-      deductions: sole.deductions, tax: sole.incomeTax, extra: soleReimbursement, funding: 0, net: sole.net },
-    { name: 'CH GmbH', gross: companyRevenue, costs: companyCosts, payout: companyPayout,
-      deductions: companyDeductions, tax: personalTax, extra: 0, funding, net: companyNet },
-    { name: 'DE UG', payout: s.ugnet, net: s.ugnet == null ? null : s.ugnet - living },
-  ];
-
-  rows.push({
-    name: 'Anstellung + UG', gross: salary, deductions: employeeDeductions,
-    tax: s.parallelTaxCHF, extra: employeeReimbursement,
-    net: s.parallelNet == null || s.parallelTaxCHF == null ? null : employeeNet + s.parallelNet - s.parallelTaxCHF,
-  });
-  const payrollSalary = s.payGross == null
-    ? (s.payBudget == null ? null : Math.max(0, s.payBudget - s.payFee - s.payInsurance) / (1 + s.payEmployer / 100))
-    : s.payGross;
-  const payrollDeductions = payrollSalary == null ? null : payroll(payrollSalary, s.payPension, s.payOther);
-  const payrollTax = payrollSalary == null ? null
-    : (s.payTaxCHF ?? tax(payrollSalary * year - payrollDeductions, s.etax));
-  rows.push({
-    name: 'CH Payroll', gross: payrollSalary == null ? null : payrollSalary * year,
-    costs: payrollSalary == null ? null : (s.payFee + s.payInsurance + pct(payrollSalary, s.payEmployer)) * year,
-    payout: payrollSalary == null ? null : payrollSalary * year,
-    deductions: payrollDeductions, tax: payrollTax, extra: s.payReimbursement * s.months,
-    net: payrollSalary == null ? null : payrollSalary * year - payrollDeductions - payrollTax + s.payReimbursement * s.months - living,
-  });
-
-  // Invert the same piecewise model used for the displayed sole-proprietor result.
-  const target = employeeNet + living - soleReimbursement + (s.soleTaxCHF ?? 0);
-  const taxFactor = s.soleTaxCHF == null ? 1 - s.stax / 100 : 1;
-  const socialFactor = 1 - s.soc / 100;
-  const beforeTax = target <= 0 ? target : taxFactor > 0 ? target / taxFactor : Infinity;
-  const afterSocial = beforeTax + solePension;
-  const requiredProfit = afterSocial <= 0 ? afterSocial : socialFactor > 0 ? afterSocial / socialFactor : Infinity;
-  const requiredRevenue = Math.max(0, soleCosts + requiredProfit);
-  const breakEven = hours > 0 && Number.isFinite(requiredRevenue)
-    ? Math.ceil(requiredRevenue / hours / exchange * 100 - 1e-9) / 100 : null;
-  function employerAt(annual) {
-    const gross = annual * year;
-    const deductions = payroll(annual, s.pk, s.acc);
-    return gross - deductions - (s.employeeTaxCHF ?? tax(gross - deductions, s.etax)) + employeeReimbursement - living;
-  }
-  const salaryEquivalent = lowerBound(employerAt, sole.net);
-  return { rows, living, hours, retained, profitTax, breakEven, requiredRevenue, salaryEquivalent,
-    expenses, months: s.months, salaryAnnual: s.salary };
+function sourceLinks(keys) {
+  return keys.map(key => {
+    const [label, href] = source[key];
+    return `<a href="${escapeText(href)}" target="_blank" rel="noopener noreferrer">${escapeText(label)}</a>`;
+  }).join(' · ');
 }
 
-function draw() {
-  const [project, ...remaining] = groups;
-  const profileIds = new Set(['place', 'res', 'age', 'family', 'kids', 'nights']);
-  const ordered = [
-    ['Dauer und Arbeitsumfang', project[1].filter(([id]) => !profileIds.has(id))], ...remaining,
-    ['Wohnsitz und Rückkehr', project[1].filter(([id]) => profileIds.has(id))],
-  ];
-  const markup = ordered.map(([title, entries]) => `
-    <fieldset><legend>${title}</legend><div class="grid">
-      ${entries.map(([id, label, value, min, max]) => `
-        <label class="field">${label}${Array.isArray(min)
-          ? `<select id="${id}">${min.map(option => `<option>${option}</option>`).join('')}</select>`
-          : typeof value === 'string' ? `<input type="text" id="${id}" maxlength="120">`
-          : `<input type="number" id="${id}" step="any" min="${min ?? 0}" max="${max ?? 100000000}" ${value === null ? '' : 'required'}>`}
-        </label>
-      `).join('')}
-    </div></fieldset>`);
-  el('fields').innerHTML = markup.slice(0, 3).join('');
-  el('modelFields').innerHTML = markup[3];
-  el('costFields').innerHTML = markup[4];
-  el('baseProfileFields').innerHTML = markup[5];
-  for (const [id, , defaultValue] of fields) {
-    const input = el(id);
-    input.value = state[id] ?? '';
-    input.addEventListener('input', () => {
-      if (input.validity.valid) {
-        state[id] = typeof defaultValue === 'string' ? input.value
-          : input.value === '' ? null : input.valueAsNumber;
-      }
-      render();
-      if (typeof saveAutomatic === 'function') saveAutomatic();
-    });
-  }
-  el('checks').innerHTML = checks.map((label, i) =>
-    `<label><input type="checkbox" id="c${i}">${label}</label>`).join('');
-  el('links').innerHTML = links.map(([label, url]) =>
-    `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('');
-  render();
+function drawStatic() {
+  element('heroArt').innerHTML = `<svg viewBox="0 0 540 355" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ridge" x1="285" y1="99" x2="290" y2="348" gradientUnits="userSpaceOnUse"><stop stop-color="#7297bd"/><stop offset="1" stop-color="#163652"/></linearGradient>
+      <linearGradient id="foreground" x1="335" y1="175" x2="362" y2="355" gradientUnits="userSpaceOnUse"><stop stop-color="#426687"/><stop offset="1" stop-color="#10283f"/></linearGradient>
+    </defs>
+    <circle cx="394" cy="101" r="57" fill="#dcf3ff" opacity=".13"/>
+    <circle cx="394" cy="101" r="77" stroke="#bcd7ee" opacity=".22"/>
+    <path d="M0 301 96 198l55 50L274 78l46 65 20-14 153 167 47 8v51H0z" fill="url(#ridge)"/>
+    <path d="m202 177 72-99 46 65 20-14 55 60-63-31-23 35-38-61-15 32-23-7z" fill="#e6f1fb" opacity=".93"/>
+    <path d="M0 331 111 273l53 22 65-45 49 30 97-61 78 47 87-29v118H0z" fill="url(#foreground)"/>
+    <path d="m0 331 111-58 53 22 65-45 49 30 97-61 78 47 87-29" stroke="#a2c2da" opacity=".53"/>
+    <path d="M48 355C124 307 215 314 266 326c43 10 80 14 154-14" stroke="#85b4c6" opacity=".46"/>
+    <path d="M477 61h26m-13-13v26" stroke="#ff9389" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+  element('optionCards').innerHTML = modelsInfo.map(m => `<article class="panel option">
+    <span class="option-icon">${icon(m.icon)}</span><h3>${m.title}</h3><p>${m.description}</p></article>`).join('');
+  element('faq').innerHTML = guide.map(([section, questions]) => `<section class="faq-group">
+    <h3>${section}</h3>${questions.map(([q, a, refs]) => `<details class="panel"><summary>${q}</summary>
+      <p>${a}</p><p class="source-line">${sourceLinks(refs)}</p></details>`).join('')}</section>`).join('');
+  element('sourceList').innerHTML = Object.keys(source).map(key => `<li>${sourceLinks([key])}</li>`).join('');
+  element('keepUg').innerHTML = `<h3>Kann ich meine UG behalten und mich in der Schweiz anstellen lassen?</h3>
+    <p>Das kann möglich sein. Prüfe, was dein Schweizer Arbeitsvertrag zu Nebentätigkeiten sagt. Wenn du weiterhin für die UG arbeitest oder Ausschüttungen erhältst, kläre Sozialversicherung und Steuern in beiden Ländern. Der Rechner führt die Anstellung und den UG-Auftrag als separate Alternativen.</p>
+    <p class="source-line">${sourceLinks(['dvka', 'sif'])}</p>`;
+  element('bars').innerHTML = modelsInfo.map((m, i) => `<div class="bar-row">
+    <span>${m.name}</span><strong id="amount${i}">Offen</strong>
+    <meter id="bar${i}" class="income-bar" min="0" max="1" value="0" aria-label="${m.name}, Betrag pro Monat"></meter>
+    </div>`).join('');
+  element('checklistItems').innerHTML = checkQuestions.map((q,i) =>
+    `<label class="check"><input type="checkbox" id="question${i}"><span>${q}</span></label>`).join('');
 }
 
-function render() {
-  const result = calculate(state);
-  const { rows, living, hours, retained, profitTax, breakEven } = result;
-  if (typeof renderDashboard === 'function') renderDashboard(result);
-  const valid = fields.every(([id]) => el(id).validity.valid) && allExtraFields.every(([id]) => !el(id) || el(id).validity.valid);
-  const ranked = rows.filter(row => row.net !== null);
-  const eligible = ranked.filter(row => isCleared(rows.indexOf(row)));
-  const best = Math.max(...eligible.map(row => row.net));
-  el('cards').innerHTML = rows.map(({ name, net }) => `
-    <div class="metric"><small>${name}</small><strong>${net === null ? 'Offen' : fmt(net / result.months)}</strong>
-    <small>${net === null ? 'Nettozufluss eintragen' : 'Pro Monat verfügbar'}</small>
-    ${net === null ? '' : `<p>${fmt(net)} im Projekt</p>`}</div>`).join('');
-  const bestNames = eligible.filter(row => Math.abs(row.net - best) < 0.005).map(row => row.name);
-  el('verdict').textContent = valid
-    ? (bestNames.length ? `Höchster Modellwert unter deinen als geprüft markierten Varianten: ${bestNames.join(' und ')}.` : 'Die rechtliche Machbarkeit ist noch offen. Siehe Entscheidungshilfe.')
-    : 'Bitte korrigiere die markierten Eingaben. Die Rechnung zeigt bis dahin die letzten gültigen Werte.';
-  const lines = [
-    ['Bruttolohn / Umsatz', 'gross'], ['Geschäftskosten inkl. Arbeitgeberabgaben', 'costs'],
-    ['Privat: Lohn und Dividende / Gewinn / UG-Netto', 'payout'],
-    ['Persönliche Abgaben und Vorsorge', 'deductions'], ['Persönliche Modellsteuer', 'tax'],
-    ['Netto-Kostenersatz', 'extra'], ['GmbH-Verlust (privat finanziert)', 'funding'],
-    ['Private Kosten', 'living'], ['Verfügbar im Projekt', 'net'],
-  ];
-  el('comparison').innerHTML = `<thead><tr><th scope="col">Position</th>${rows.map(row =>
-    `<th scope="col">${row.name}</th>`).join('')}</tr></thead><tbody>${lines.map(([label, key]) =>
-    `<tr><th scope="row">${label}</th>${rows.map(row => `<td>${fmt(key === 'living' ? living : row[key])}</td>`).join('')}</tr>`
-  ).join('')}</tbody>`;
-  const threshold = breakEven === null ? 'unter diesen Eingaben nicht erreichbar oder ohne verrechenbare Stunden'
-    : hourlyMoney(state.ratecur).format(breakEven) + ' pro Stunde exkl. MWST';
-  el('breakEven').textContent = `Verrechenbare Stunden: ${Math.round(hours)}. Break-even Einzelfirma gegenüber Anstellung: ${threshold}. Private Kosten: ${fmt(living / result.months)} pro Monat. GmbH: Gewinnsteuer ${fmt(profitTax)}, ${retained < 0 ? 'privater Finanzierungsbedarf' : 'einbehaltener Gewinn'} ${fmt(Math.abs(retained))}. Stammkapital separat vorsehen.`;
-  el('warnings').textContent = 'Melde- und Nichtrückkehrtage je Kalenderjahr prüfen. Verrechenbare Stunden sind keine amtliche Zählung. Die Schweizer Lohnabzüge gelten nur bei Schweizer Sozialversicherungsunterstellung. Bei Selbstständigen gilt 2026 für AHV/IV/EO grundsätzlich der Höchstsatz von 10 % mit sinkender Skala unter CHF 60’500. Die Eingabe umfasst modellhaft auch weitere Abgaben und ersetzt den Beitragsrechner der Ausgleichskasse nicht.';
+function control({ key, title, options, type = 'number', min = 0, max = 1e8, step = 'any', placeholder, hint }) {
+  const id = `f-${key}`;
+  const described = hint ? ` aria-describedby="${id}-hint"` : '';
+  const input = options
+    ? `<select id="${id}" name="${key}"${described}>${options.map(([v,l]) => `<option value="${escapeText(v)}">${escapeText(l)}</option>`).join('')}</select>`
+    : `<input type="${type}" id="${id}" name="${key}" ${type === 'number' ? `min="${min}" max="${max}" step="${step}" inputmode="decimal"` : 'maxlength="100"'}${placeholder ? ` placeholder="${escapeText(placeholder)}"` : ''}${described}>`;
+  return `<label class="field" for="${id}"><span>${title}</span>${input}${hint ? `<small id="${id}-hint">${hint}</small>` : ''}</label>`;
 }
 
-function snapshot() {
-  if (!fields.every(([id]) => el(id).validity.valid) || allExtraFields.some(([id]) => el(id) && !el(id).validity.valid)) {
-    throw new Error('Bitte korrigiere zuerst die markierten Eingaben.');
-  }
-  return { version: 3, state, extra: readExtra(), checks: checks.map((_, i) => el('c' + i).checked) };
+function drawFields(groups) {
+  return groups.map(([legend, entries]) => `<fieldset><legend>${legend}</legend>
+    <div class="field-grid">${entries.map(control).join('')}</div></fieldset>`).join('');
 }
 
-function restore(data) {
-  if (!data || typeof data.state !== 'object' || !data.state || Array.isArray(data.state)) {
-    throw new Error('Ungültige Eingabedatei.');
-  }
-  const next = { ...defaults };
-  if ((data.version ?? 1) < 2) {
-    next.grate = Number.isFinite(data.state.rate)
-      ? data.state.rate * (data.state.ratecur === 'EUR' ? data.state.currency : 1) : defaults.grate;
-    if (!Number.isFinite(next.grate) || next.grate < 0 || next.grate > 100000000) next.grate = defaults.grate;
-    next.gpk = defaults.pk;
-    next.gacc = defaults.acc;
-  }
-  for (const [id, , original, min, max] of fields) {
-    let value = data.state[id];
-    if (id === 'ugnet' && (data.version ?? 1) < 2 && value === -1) value = null;
-    if (original === null && value === null ||
-        typeof original === 'string' && typeof value === 'string' &&
-          (Array.isArray(min) ? min.includes(value) : value.length <= 120) ||
-        Number.isFinite(value) && typeof original !== 'string' &&
-          value >= (min ?? 0) && value <= (max ?? 100000000)) {
-      next[id] = value;
-    }
-  }
-  state = next;
-  restoreExtra(data.extra);
-  draw();
-  if (Array.isArray(data.checks)) {
-    checks.forEach((_, i) => { el('c' + i).checked = data.checks[i] === true; });
-  }
+function normalise(fieldInfo, input) {
+  const { key, options, type = 'number', min = 0, max = 1e8, step } = fieldInfo;
+  if (options) return options.find(([v]) => String(v) === String(input))?.[0] ?? defaults[key];
+  if (type === 'text') return typeof input === 'string' ? input.slice(0, 100) : defaults[key];
+  if (Number.isFinite(input) && input >= min && input <= max && (step !== 1 || Number.isInteger(input))) return input;
+  return defaults[key];
+}
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (!data) return;
+    state = Object.fromEntries(fields.map(f => [f.key, normalise(f, data.values?.[f.key])]));
+    checked = checkQuestions.map((_, i) => data.checks?.[i] === true);
+  } catch { element('formStatus').textContent = 'Gespeicherte Angaben waren nicht verfügbar.'; }
 }
 
 function save() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(snapshot()));
-    status('Lokal in diesem Browser gespeichert.');
-  } catch (error) {
-    status(error.name === 'Error' ? error.message : 'Lokale Speicherung ist nicht verfügbar.');
-  }
+  try { localStorage.setItem(storageKey, JSON.stringify({ values: state, checks: checked })); }
+  catch { element('formStatus').textContent = 'Der Browser konnte die Eingaben nicht speichern.'; }
 }
 
-function exportData() {
-  try {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...snapshot(), scenarios: typeof scenarios === 'undefined' ? [] : scenarios }, null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Bauleiter_Eingaben.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status('Export erstellt. Die Datei kann persönliche Angaben enthalten.');
-  } catch (error) {
-    status(error.message);
-  }
+function fill() {
+  for (const { key } of fields) element('f-' + key).value = state[key] ?? '';
+  checkQuestions.forEach((_, i) => { element('question' + i).checked = checked[i]; });
 }
 
-el('import').addEventListener('change', async event => {
-  const input = event.currentTarget;
-  try {
-    const file = input.files[0];
-    if (!file) return;
-    if (file.size > 262144) throw new Error('Die Eingabedatei ist zu gross.');
-    const data = JSON.parse(await file.text());
-    restore(data);
-    if (typeof importScenarioArchive === 'function') importScenarioArchive(data.scenarios);
-    status('Eingaben importiert. Zum dauerhaften Speichern lokal speichern.');
-  } catch {
-    status('Import fehlgeschlagen. Bitte eine exportierte JSON-Datei auswählen.');
-  } finally {
-    input.value = '';
+function animateBars(targets, instant = false) {
+  cancelAnimationFrame(animation);
+  const starts = displayed.slice();
+  const maximum = Math.max(1, ...targets.filter(Number.isFinite).map(Math.abs));
+  for (let i = 0; i < targets.length; i++) {
+    const bar = element('bar' + i);
+    bar.max = maximum;
+    bar.hidden = targets[i] == null;
+    bar.classList.toggle('negative', targets[i] < 0);
   }
+  const startAt = performance.now();
+  function update(now) {
+    const progress = instant || reducedMotion.matches ? 1 : Math.min(1, (now - startAt) / 350);
+    const eased = 1 - (1 - progress) ** 3;
+    for (let i = 0; i < targets.length; i++) {
+      const target = targets[i];
+      const start = starts[i] ?? 0;
+      const current = target == null ? null : start + (target - start) * eased;
+      displayed[i] = current;
+      element('amount' + i).textContent = fmt(current);
+      element('bar' + i).value = Math.abs(current ?? 0);
+    }
+    if (progress < 1) animation = requestAnimationFrame(update);
+  }
+  update(startAt);
+}
+
+const yearly = (model, months) => model.net == null ? null : model.net * 12 / months;
+const monthly = (model, months) => model.net == null ? null : model.net / months;
+const line = (label, value) => `<div><dt>${label}</dt><dd>${fmt(value)}</dd></div>`;
+
+function drawCards(result) {
+  element('resultCards').innerHTML = result.models.map((row, i) => {
+    const m = modelsInfo[i];
+    const versus = row.net == null ? null : (row.net - result.models[0].net) / result.months;
+    return `<article class="panel result-card">
+      <div class="result-card-title"><span class="option-icon">${icon(m.icon)}</span><h3>${m.name}</h3></div>
+      <p class="result-money">${fmt(monthly(row, result.months))}</p><p class="subtle">Verfügbar pro Monat</p>
+      <dl>${line('Pro Jahr (hochgerechnet)', yearly(row, result.months))}
+      ${line('Ganzes Projekt', row.net)}${i ? line('Unterschied zur Anstellung/Monat', versus) : ''}${line('Gründung einmalig', row.setup)}${line('Geschäftskosten/Jahr', row.running)}
+      ${row.capital ? line('Stammkapital separat', row.capital) : ''}</dl>
+      <p class="effort">Verwaltungsaufwand: <strong>${m.effort}</strong></p>
+      <p><strong>Vorteil</strong> ${m.advantage}</p><p><strong>Nachteil</strong> ${m.drawback}</p>
+      <p class="subtle">${m.next}</p>
+    </article>`;
+  }).join('');
+}
+
+function makeTable(caption, rows) {
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${caption}"><table><caption>${caption}</caption>
+    <thead><tr><th scope="col">Merkmal</th>${modelsInfo.map(m => `<th scope="col">${m.name}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function drawTable(result) {
+  const [a,b,c,d] = result.models;
+  const fin = [
+    ['Bruttolohn / Firmenumsatz', ...result.models.map(x => fmt(x.volume))],
+    ['Sozialabgaben und Vorsorge / pers. Abzüge', fmt(a.deductions), fmt(b.social == null ? null : b.social + b.pension), fmt(c.deductions), fmt(d.deductions)],
+    ['Persönliche Steuer', ...result.models.map(x => fmt(x.tax))],
+    ['Persönlicher Nettolohn / bestätigter UG-Zufluss', fmt(a.netWage), '–', '–', fmt(d.netWage)],
+    ['Arbeitgeberleistungen netto', fmt(a.benefits), '–', '–', '–'],
+    ['GmbH: eigener Bruttolohn / Arbeitgeberkosten', '–', '–', fmt(c.gSalary) + ' / ' + fmt(c.employerCosts), '–'],
+    ['Firmengewinn vor Firmensteuer (GmbH)', '–', '–', fmt(c.profit), '–'],
+    ['Unternehmenssteuern', '–', '–', fmt(c.companyTax), fmt(d.companyTax)],
+    ['Dividende / verbleibender Firmengewinn', '–', '–', fmt(c.dividend) + ' / ' + fmt(c.retained), fmt(state.ugDividend) + ' / –'],
+    ['GmbH: privat finanzierter Fehlbetrag', '–', '–', fmt(c.funding), '–'],
+    ['Persönliche Kosten', ...result.models.map(() => fmt(result.living))],
+    ['Verfügbar für das Projekt', ...result.models.map(x => fmt(x.net))],
+  ];
+  const qualitative = [['Verdienst pro Monat', ...result.models.map(row => fmt(monthly(row, result.months)))],
+    ...[['Sicherheit','security'], ['Haftung','liability'], ['Altersvorsorge','pension'],
+      ['Arbeitslosenversicherung','unemployment'], ['Verwaltungsaufwand','effort'],
+      ['Arbeitsbewilligung','permit'], ['Unternehmerisches Risiko','risk']]
+      .map(([label,key]) => [label, ...modelsInfo.map(m => m[key])]),
+    ['Einmalige Gründungskosten', ...result.models.map(row => fmt(row.setup))]];
+  element('comparison').innerHTML = makeTable('Modellrechnung über die Projektdauer', fin) + makeTable('Was sich im Alltag unterscheidet', qualitative);
+}
+
+function drawFormation(result) {
+  const descriptions = [
+    'Kein Mindestkapital, kein Notar und kein Handelsregister für dich. Die Lohnabrechnung läuft über den Arbeitgeber.',
+    'Kein Mindestkapital und grundsätzlich kein Notar. Handelsregister bei kaufmännischem Gewerbe ab CHF 100’000 Jahresumsatz. Persönliche Haftung; Vorsorge, Buchhaltung und Versicherung selbst organisieren.',
+    'CHF 20’000 Stammkapital separat bereitstellen. Notar, Handelsregister, Buchhaltung und eine vertretungsberechtigte Person mit Schweizer Wohnsitz sind nötig.',
+    'Bei Weiterführung keine neue Schweizer Firma im Vergleich. Zusatzaufwand für Treuhand, Versicherung, Bewilligung, MWST und mögliche Betriebsstätte einplanen.',
+  ];
+  const setup = [
+    'Keine Gründungskosten.',
+    'KMU-Portal: Beratung CHF 0–1’000. Handelsregister nach Gebührenverordnung: CHF 80 Grundgebühr, weitere Gebühren möglich.',
+    'KMU-Portal: Beratung CHF 600–2’000, Notar CHF 700–2’000. Handelsregister nach Gebührenverordnung: CHF 420 Grundgebühr, weitere Gebühren möglich.',
+    'Kosten für Abklärung und Umsetzung hängen vom Einsatz ab. Offerten einholen.',
+  ];
+  const refs = [['sem'], ['sole','register','soleSocial'], ['gmbh','register','vat'], ['seco','dvka','sif']];
+  element('formationCards').innerHTML = modelsInfo.map((m,i) => `<article class="panel option">
+    <span class="option-icon">${icon(m.icon)}</span><h3>${m.name}</h3>
+    <p>${descriptions[i]}</p><p><strong>Einmalig</strong><br>${setup[i]}</p>
+    <p><strong>Laufend pro Jahr</strong><br>${i === 0 ? 'Keine eigenen Firmenkosten.' :
+      (i === 3 && result.models[i].running == null ? 'Offen. Im Rechner bestätigte Geschäftskosten erfassen.' :
+      fmt(result.models[i].running) + ' aus deinen Eingaben, vor Steuern und privaten Kosten.')}</p>
+    <p class="source-line">${sourceLinks(refs[i])}</p></article>`).join('');
+}
+
+function drawSummary(result, instant) {
+  const { models, months } = result;
+  const [employee, sole] = models;
+  const ranking = models.map((row,i) => ({ row,i })).filter(x => x.row.net != null).sort((a,b) => b.row.net - a.row.net);
+  const winner = ranking[0];
+  const diff = sole.net == null ? null : (sole.net - employee.net) / months;
+  let sentence = 'Für die Einzelfirma fehlt ein berechenbarer Honoraransatz.';
+  if (diff != null) {
+    sentence = Math.abs(diff) < 0.5 ? 'Anstellung und Einzelfirma ergeben in deiner Rechnung etwa gleich viel.' :
+      diff > 0 ? `In deiner Rechnung bleiben dir mit einer Einzelfirma monatlich ${fmt(diff)} mehr als mit einer Anstellung.` :
+      `In deiner Rechnung bleiben dir mit einer Anstellung monatlich ${fmt(-diff)} mehr als mit einer Einzelfirma.`;
+  }
+  element('resultContext').textContent = `${number.format(months)} Monate · ${number.format(result.hours)} verrechenbare Projektstunden · persönliche Kosten ${fmt(result.monthlyLiving)}/Monat`;
+  element('conclusion').textContent = sentence + ` Höchster berechenbarer Betrag: ${modelsInfo[winner.i].name}. ${modelsInfo[winner.i].next}`;
+  if (models[3].net == null) element('conclusion').textContent += ' Die UG bleibt ohne bestätigte Angaben offen.';
+  const hourly = result.breakEven == null ? 'Offen' : new Intl.NumberFormat('de-CH', { style: 'currency', currency: state.currency }).format(result.breakEven) + '/h';
+  element('highlights').innerHTML = [
+    ['Mindeststundensatz Einzelfirma', hourly],
+    ['Benötigter Jahresumsatz Einzelfirma', fmt(result.annualRevenueRequired)],
+    ['Mehr verfügbar bei vollständig bezahlter Wohnung', fmt(Math.max(0, state.rent - result.housingSaving)) + '/Monat'],
+  ].map(([label, value]) => `<div><small>${label}</small><strong>${value}</strong></div>`).join('');
+  animateBars(models.map(row => monthly(row, months)), instant);
+}
+
+function update(instant = false) {
+  latest = calculate(state);
+  drawSummary(latest, instant);
+  drawCards(latest);
+  drawTable(latest);
+  drawFormation(latest);
+}
+
+function showConditionalFields() {
+  const monthlySalary = state.salaryPeriod === 'month';
+  element('f-payCount').closest('label').hidden = !monthlySalary;
+  element('f-payCount').disabled = !monthlySalary;
+  element('f-exchange').closest('label').hidden = state.currency !== 'EUR';
+  element('f-exchange').disabled = state.currency !== 'EUR';
+}
+
+function updateProgress() {
+  element('progress').textContent = `${checked.filter(Boolean).length} von ${checked.length} Fragen geklärt`;
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  element('theme').innerHTML = icon(dark ? 'sun' : 'moon');
+  element('theme').setAttribute('aria-label', 'Dunkler Modus');
+  element('theme').setAttribute('aria-pressed', String(dark));
+}
+
+drawStatic();
+element('mainFields').innerHTML = drawFields(mainGroups);
+element('advancedFields').innerHTML = '<p class="subtle">Steuer-, Kosten- und weitere Abzugswerte sind Beispiele. Amtliche Rechner: ' +
+  sourceLinks(['tax','soleSocial']) + '.</p>' + drawFields(extraGroups);
+load();
+fill();
+showConditionalFields();
+update(true);
+updateProgress();
+try { setTheme(localStorage.getItem(themeKey) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); }
+catch { setTheme('light'); }
+
+element('calculatorForm').addEventListener('submit', event => event.preventDefault());
+element('calculatorForm').addEventListener('input', event => {
+  const input = event.target;
+  const spec = fields.find(f => f.key === input.name);
+  if (!spec) return;
+  if (!input.validity.valid || (input.value === '' && spec.type !== 'text' && !spec.options && defaults[spec.key] !== null)) {
+    element('formStatus').textContent = 'Bitte gib einen gültigen Wert ein. Bis dahin wird der letzte gültige Wert verwendet.';
+    return;
+  }
+  const raw = spec.options || spec.type === 'text' ? input.value : input.valueAsNumber;
+  if (spec.key === 'salaryPeriod' && raw !== state.salaryPeriod) {
+    const payCount = state.payCount;
+    state.salary = Math.round(100 * (raw === 'month' ? state.salary / payCount : state.salary * payCount)) / 100;
+    element('f-salary').value = state.salary;
+  }
+  if (spec.key === 'rateUnit' && raw !== state.rateUnit && state.weekHours > 0) {
+    const hours = state.weekHours / 5;
+    state.rate = Math.round(100 * (raw === 'day' ? state.rate * hours : state.rate / hours)) / 100;
+    element('f-rate').value = state.rate;
+  }
+  state[spec.key] = normalise(spec, raw);
+  element('formStatus').textContent = '';
+  showConditionalFields();
+  update();
+  save();
 });
-
-function reset() {
-  if (!confirm('Eingaben auf Beispielwerte zurücksetzen und lokal gespeicherte Werte löschen?')) return;
+element('checklistItems').addEventListener('change', event => {
+  const index = Number(event.target.id.slice('question'.length));
+  if (index < 0 || index >= checked.length) return;
+  checked[index] = event.target.checked;
+  updateProgress();
+  save();
+});
+element('theme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(next);
+  try { localStorage.setItem(themeKey, next); } catch { /* The current theme still works. */ }
+});
+element('reset').addEventListener('click', () => {
+  if (!confirm('Alle SwissWork-Eingaben und abgehakten Fragen in diesem Browser zurücksetzen?')) return;
   state = { ...defaults };
-  restoreExtra();
-  draw();
-  try {
-    localStorage.removeItem(storageKey);
-    status('Beispielwerte wiederhergestellt.');
-  } catch {
-    status('Beispielwerte wiederhergestellt. Browserspeicher konnte nicht gelöscht werden.');
-  }
-}
-
-el('printButton').addEventListener('click', () => window.print());
-el('saveButton').addEventListener('click', save);
-el('exportButton').addEventListener('click', exportData);
-el('importButton').addEventListener('click', () => el('import').click());
-el('resetButton').addEventListener('click', reset);
-
-draw();
-try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved) restore(JSON.parse(saved));
-} catch {
-  status('Gespeicherte Eingaben konnten nicht geladen werden.');
-}
+  checked = checkQuestions.map(() => false);
+  try { localStorage.removeItem(storageKey); } catch { /* The current view is still reset. */ }
+  fill();
+  showConditionalFields();
+  update(true);
+  updateProgress();
+  element('formStatus').textContent = 'Die Beispielwerte sind wiederhergestellt.';
+});
+element('print').addEventListener('click', () => window.print());

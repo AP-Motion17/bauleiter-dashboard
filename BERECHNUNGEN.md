@@ -1,33 +1,32 @@
-# Berechnungen, Quellen und Grenzen
+# So rechnet SwissWork
 
-## Zeit, Vertrag und Währung
+## Projekt und Angebotswerte
 
-Mit Datumspaar zählt jeder Kalendertag inklusive Enddatum. Pro Jahr gilt der Anteil Projekttage ÷ Kalendertage des Jahres. Die Projektmonate entsprechen zwölfmal der Summe der Anteile. Ohne Datumspaar gilt Monate ÷ 12. Das Modell verteilt Jahreslohn, Vorsorge und laufende Kosten gleichmässig. Ein bestätigter Wechsel der AHV-/ALV-Sätze oder des Plafonds wird ab dem eingegebenen Jahr auf dessen Projektanteil angewendet. Individuelle unterjährige Lohnperioden und Sozialversicherungswechsel separat abrechnen.
+Die Laufzeit wird mit Monaten ÷ 12 für Jahresbeträge anteilig berücksichtigt. Jahreslohn wird einmal erfasst. Bei Monatslohn wird dieser mit 12 oder 13 multipliziert. Der Bonus kommt als zusätzlich geschuldeter Jahresbetrag dazu. Bei Wechsel zwischen Anzeigeperioden rechnet das Formular den Betrag um.
 
-Ein eingegebener Monatslohn ersetzt den Jahreslohn. Der Rechner multipliziert ihn mit 12 oder 13, addiert den jährlichen Bonus und berücksichtigt das Pensum. Vergütete Überstunden werden einmal hinzugefügt. Der direkt eingegebene Jahreslohn gilt als bereits vereinbarter Bruttolohn inklusive 13. Monatslohn und Bonus. Nettoerstattungen werden nur einmal nach Steuern hinzugerechnet.
+Für den Tagessatz werden fünf Arbeitstage pro Woche angenommen. Verrechenbare Stunden sind Tage pro Jahr × Wochenstunden ÷ 5 × Projektanteil. Ein direkt eingetragener Gesamtwert hat Vorrang. EUR-Honorare werden mit dem eingegebenen CHF/EUR-Kurs umgerechnet. Umsatz ist Honorar ohne MWST.
 
-Direkt eingegebene verrechenbare Projektstunden ersetzen die Tagesrechnung. In der Detailplanung gelten 52 Wochen abzüglich der eingegebenen Ferien-, Feier- und Ausfalltage. EUR-Honorare werden mit dem eingegebenen CHF/EUR-Kurs umgerechnet. Ein Tagessatz ersetzt den Stundenansatz und wird durch die eingetragenen Tagesstunden geteilt.
+## Anstellung
 
-## Vergleich
+Auf dem Bruttolohn gelten bei Schweizer Unterstellung 5,3 % AHV/IV/EO und 1,1 % ALV auf Lohn bis zum Jahresplafond CHF 148’200. Die Jahreswerte und der Deckel werden nach Projektdauer anteilig berücksichtigt. Die verwendeten Lohnbeiträge gelten als Modell für die ganze Projektdauer. Jahreswechsel verschiedener Beitragssätze und einzelne Lohnperioden sind gesondert zu abrechnen. Pensionskasse und übrige Lohnabzüge sind änderbare Beispiele. Prozentuale Steuern werden auf den positiven Lohn nach diesen Abzügen berechnet. Ein bestätigter effektiver Jahressteuerbetrag ersetzt die Schätzung.
 
-- **Anstellung:** Brutto minus AHV/IV/EO, ALV auf den modellierten versicherten Lohn, persönliche PK und übrige Abzüge, persönliche Steuer und private Kosten plus Nettoerstattungen.
-- **Einzelfirma:** Honorar ohne MWST minus laufende und einmalige Geschäftsaufwände, pauschale Sozialabgaben auf positiven Gewinn, Vorsorge und persönliche Steuer. Die pauschale Eingabe ersetzt die sinkende Beitragsskala und individuelle Bemessungsgrundlage nicht.
-- **GmbH:** Firmenumsatz minus Geschäftsaufwände, eigener Bruttolohn, Arbeitgeberkosten und Gewinnsteuer. Ausschüttungsanteil auf positiven Nachsteuergewinn. Privat verfügbar sind Bruttolohn plus Ausschüttung minus persönliche Lohnabzüge, persönliche Steuer, private Kosten und der modellhaft privat finanzierte Firmenverlust. Stammkapital und einbehaltener Firmengewinn sind kein privater Zufluss.
-- **Deutsche UG:** bestätigter Privatbetrag abzüglich privater Kosten. Geschäftsführerlohn, Ausschüttung und Unternehmenssteuer können dokumentiert werden und werden nicht erneut verrechnet.
-- **Anstellung + UG:** verfügbares Ergebnis der Schweizer Anstellung plus bestätigter zusätzlicher UG-Nettozufluss minus zusätzliche Gesamtsteuerwirkung. Die Steuerwirkung darf null oder negativ sein.
-- **Payroll:** Angebotener Bruttolohn hat Vorrang. Alternativ Kundenbudget ohne MWST minus Gebühr und Versicherungen, dividiert durch 1 plus Arbeitgeberkostensatz. Anschliessend eigene Lohnabzüge, Steuer, Nettoerstattungen und private Kosten wie bei einer Anstellung. Ein negativer Rest aus dem Kundenbudget ergibt keinen positiven Modelllohn.
+Netto nach Steuern plus weitere **Netto**-Spesen und Unterkunftszuschuss, abzüglich der gesamten privaten Kosten, ergibt den verfügbaren Betrag. Der Unterkunftszuschuss kann im Modell höchstens die eingetragene Miete decken. Unterkunft nicht zusätzlich als Spesen erfassen und allfällige Steuerwirkung vorab klären.
 
-Bestätigte Steuerbeträge gelten für das gesamte Projekt und ersetzen den jeweiligen Modellprozentsatz. Null ist ein gültiger bestätigter Betrag. Das Dashboard berechnet weder Bundes-, Kantons-, Gemeinde- oder Quellensteuertarife noch deutsche persönliche oder betriebliche Tarife automatisch. MWST, Anrechnung, Quellensteuerkorrekturen und allfällige Rückerstattungen separat prüfen. Die Kaution ist gebundene Liquidität, keine definitive Ausgabe.
+## Einzelfirma und Break-even
 
-## Break-even und Entscheidung
+Vom Honorar gehen Geschäftskosten und einmalige Gründungskosten ab. Versicherungen und Treuhand nur zusätzlich erfassen, soweit sie nicht im Sammelbetrag stehen. Sozialabgaben werden pauschal auf den positiven Gewinn modelliert oder als bestätigter Jahresbetrag eingegeben. Die amtliche Bemessung, sinkende Skala und Mindestbeiträge sind keine Funktionen des Modells. Vorsorge und Steuer werden separat abgezogen. Der Break-even invertiert diese Modellrechnung so, dass der privat verfügbare Betrag der Anstellung erreicht wird. Ein bestätigter Steuer- oder Beitragsbetrag bleibt dabei fix. Der Satz wird je Stunde in der gewählten Honorarwährung auf den nächsten Rappen oder Cent aufgerundet. Ohne verrechenbare Stunden oder bei unerreichbarer Zielgrösse bleibt der Satz offen.
 
-Der Break-even invertiert die Einzelfirma-Rechnung inklusive Geschäftsaufwand, Sozialabgaben, Vorsorge und Steuern am verfügbaren Einkommen der Anstellung. Ein bestätigter Steuerbetrag bleibt dabei fix. Der Stundenwert wird in der Honorarwährung auf den nächsten Rappen bzw. Cent aufgerundet. Ohne Stunden oder bei einer unerreichbaren Schwelle bleibt der Wert offen. Der Vergleichslohn sucht den kleinsten Jahreslohn im Modell, der bei denselben privaten Kosten das Einzelfirma-Ergebnis erreicht. Die Empfehlung ist eine Prüfpriorität aus Nutzerfreigabe, Berechenbarkeit und gewählter Präferenz. Sie entscheidet keine rechtliche Eignung.
+## GmbH und UG
 
-## Datenquellen und Genauigkeit
+Der GmbH-Umsatz übernimmt den CHF-Gegenwert des Einzelfirma-Honorars, sofern kein eigener GmbH-Stundensatz eingegeben ist. Firmengewinn berücksichtigt Aufwand, Gründung, eigenen Bruttolohn und Arbeitgeberkosten. Ausschüttungen werden nur aus positivem Nachsteuergewinn modelliert. Privat verfügbar sind Nettolohn und Netto-Ausschüttung abzüglich Privatausgaben und eines modellhaft vollständig privat finanzierten Fehlbetrags. Stammkapital, verbliebener Firmengewinn und persönliche Mittel sind getrennt. Die Ausschüttungsberechtigung, Verrechnungssteuer und DBA-Korrekturen separat prüfen.
 
-- [BFS Lohnstrukturerhebung 2024](https://dam-api.bfs.admin.ch/hub/api/dam/assets/36195847/master): standardisierte Vollzeit-Bruttolöhne. Verlässlich für veröffentlichte Aggregate, ungeeignet als kantons- und rollenspezifisches Angebot. Salarium ist direkt verlinkt. Honorare und profilspezifische Bandbreiten benötigen eigene Belege.
-- [BFS Bestandsmieten 2020–2024](https://statistik.admin.ch/de/asset/36398542): beobachtete Nettomieten, keine Preisprognose für neue Vermietungen oder Serviced Apartments. Die drei Kostensichten sind frei gekennzeichnete Modellvarianten; nur ausgewählte variable Kosten ändern sich.
-- [BSV, Beitragssätze](https://www.bsv.admin.ch/de/beitraege-im-ueberblick): Schweizer Lohnabzüge gelten nur bei entsprechender Unterstellung. PK, Unfallversicherung, Familienzulagen, Verwaltungskosten und Arbeitgeberabgaben hängen von Versicherungs- und Vertragsdaten ab.
-- [ESTV-Steuerrechner](https://swisstaxcalculator.estv.admin.ch/?lang=de), [BMF-DBA](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Internationales_Steuerrecht/Staatenbezogene_Informationen/Laender_A_Z/Schweiz/2023-12-07-ansaessigkeitsbescheinigungen-und-arbeitgeberbescheinigung-ueber-die-nichtrueckkehr.pdf?__blob=publicationFile&v=4#page=10), [SEM](https://www.sem.admin.ch/de/faq-personenfreizuegigkeit), [SECO](https://www.seco.admin.ch/de/private-arbeitsvermittlung-und-personalverleih) und [DVKA](https://www.dvka.de/de/arbeitgeber-erwerbstaetige/antraege-finden/entsendung-ins-ausland/entsendung/entsendung-ins-ausland-detailseiten/schweiz.html): amtliche Abklärung.
+Bei der UG sind alle Beträge pro Projekt und in CHF zu erfassen. Entweder bestätigten privaten Nettozufluss vor Privatausgaben eingeben oder alle vier bestätigten persönlichen Bruttokomponenten, Steuern und Abzüge ergänzen. Der direkte Nettozufluss hat Vorrang. Unternehmensumsatz, Geschäftskosten und Firmensteuer werden angezeigt, aber nicht nochmals vom persönlichen Zufluss abgezogen. Schweizer Betriebsstätte, A1 und Besteuerung in beiden Ländern werden nicht automatisch bestimmt. Die Jahresangabe privat verfügbar ist eine lineare Hochrechnung des Projektergebnisses und kein Kalenderjahres-Steuerwert.
 
-Quellenstand der redaktionellen Prüfung: 7. Dezember 2026.
+## Quellen und Modellgrenzen
+
+- [BSV · Beitragssätze](https://www.bsv.admin.ch/de/beitraege-im-ueberblick), [AHV/IV · Lohnbeiträge](https://www.ahv-iv.ch/p/2.01.d) und [AHV/IV · ALV](https://www.ahv-iv.ch/p/2.08.d). Bei Änderungen die Beitragstabellen in `model.js` und das Quellenjahr aktualisieren.
+- [ESTV-Steuerrechner](https://swisstaxcalculator.estv.admin.ch/?lang=de), [SIF · DBA-Änderung ab 2026](https://www.sif.admin.ch/de/inkrafttreten-des-aenderungsprotokolls-zum-doppelbesteuerungsabkommen-mit-deutschland), [SEM · Personenfreizügigkeit](https://www.sem.admin.ch/de/faq-personenfreizuegigkeit). Wohnort, Alter, Zivilstand und Kinder werden als persönliche Abklärungspunkte erfasst und lösen keinen automatischen Tarif aus.
+- [GebV-HReg](https://www.fedlex.admin.ch/eli/cc/2020/180/de) für Grundgebühren und [KMU-Portal](https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung) für Beratung und Notar als Orientierung. Zusatzkosten sind fallabhängig. Die eingegebenen jährlichen Betriebskosten sind Beispiele oder eigene Offerten und keine Marktpreise.
+- [Salarium](https://www.salarium.bfs.admin.ch/) und [Priminfo](https://www.priminfo.admin.ch/) zur individuellen Orientierung. SwissWork ruft externe Rechner nicht automatisch auf und übergibt ihnen keine persönlichen Eingaben.
+
+Quellen geprüft am 7. Dezember 2026.

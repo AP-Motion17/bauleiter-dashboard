@@ -1,88 +1,97 @@
 <!doctype html>
 <html lang="de-CH">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Pharma Bauleiter | CH–DE</title>
-    <link rel="stylesheet" href="style.css">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-    <meta name="referrer" content="no-referrer">
-  </head>
-  <body>
-<aside class="sidebar"><a class="brand" href="#result">Swiss Pharma<br><span>Projekt &amp; Einkommen</span></a><button id="theme" class="secondary" type="button">Darstellung wechseln</button><nav aria-label="Bereiche"><a href="#result">Übersicht</a><a href="#market">Lohn und Markt</a><a href="#profile">Persönliches Profil</a><a href="#inputs">Projekt und Vertrag</a><a href="#models">Geschäftsmodelle</a><a href="#legal">Steuern und Sozialversicherung</a><a href="#costs">Wohn- und Lebenshaltungskosten</a><a href="#scenarios">Szenariovergleich</a><a href="#negotiation">Vertragsverhandlung</a><a href="#recommendation">Entscheidungshilfe</a><a href="#sources">Behörden und Quellen</a></nav></aside>
-<div class="workspace">
-    <header>
-      <small>ENTSCHEIDUNGSHILFE · SCHWEIZ / DEUTSCHLAND</small>
-      <h1>Pharma-Bauleiter | Vertragsvergleich</h1>
-      <p>Persönlicher Projekt- und Nettorechner · Ergebnisse in CHF · Quellenstand 07.12.2026</p>
-    </header>
-    <main>
-
-      <section id="result">
-        <h2>Ergebnis auf einen Blick</h2>
-        <div class="grid" id="cards"></div>
-        <div id="overviewKPIs" class="grid"></div><div id="overviewCharts" class="dashboard-charts"></div>
-        <div id="verdict" class="note"></div>
-        <h3>Vergleich über die gesamte Projektdauer</h3>
-        <div class="scroll" tabindex="0" role="region" aria-label="Vergleichstabelle">
-          <table id="comparison"></table>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>SwissWork · Arbeiten in der Schweiz</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="model.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#calculator">Direkt zum Rechner</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a href="#start" class="brand"><span class="swiss-mark" aria-hidden="true"></span>SwissWork</a>
+      <nav aria-label="Hauptnavigation">
+        <a href="#calculator">Rechner</a><a href="#formation">Firmengründung</a><a href="#guide">Ratgeber</a>
+      </nav>
+      <button id="theme" class="icon-button" type="button" aria-label="Dunkler Modus" aria-pressed="false"></button>
+    </div>
+  </header>
+  <main id="start">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Arbeiten in der Schweiz – Was lohnt sich für dich?</p>
+          <h1>Dein nächstes Projekt in der Schweiz.</h1>
+          <p class="intro">Vergleiche deine Möglichkeiten, berechne dein Einkommen und finde heraus, welches Arbeitsmodell am besten zu dir passt.</p>
+          <a class="primary" href="#calculator">Jetzt Angebote vergleichen <span aria-hidden="true">→</span></a>
         </div>
-        <p class="muted" id="breakEven"></p>
-        <div class="actions">
-          <button id="printButton">Drucken / PDF speichern</button>
-          <button class="secondary" id="saveButton">Eingaben lokal speichern</button>
-          <button class="secondary" id="exportButton">Eingaben exportieren</button>
-          <button class="secondary" id="importButton">Eingaben importieren</button>
-          <input type="file" id="import" accept=".json" hidden>
-          <button class="secondary" id="eraseButton">Alle persönlichen Daten löschen</button>
-          <button class="secondary" id="resetButton">Beispielwerte zurücksetzen</button>
+        <div id="heroArt" class="hero-art" aria-hidden="true"></div>
+      </div>
+    </section>
+    <div class="shell">
+      <section class="section choices" aria-labelledby="choicesHeading">
+        <h2 id="choicesHeading">Vier Wege für dein Projekt</h2>
+        <div id="optionCards" class="four-grid"></div>
+      </section>
+      <section id="calculator" class="section">
+        <div class="section-head">
+          <div><p class="eyebrow">Angebotsrechner</p><h2>Was bleibt dir im Monat?</h2></div>
+          <p>Starte mit den Beispielwerten und ersetze sie durch dein Angebot. Alles wird direkt im Browser berechnet und auf diesem Gerät gespeichert.</p>
         </div>
-        <p id="status" class="muted" aria-live="polite"></p>
+        <div class="calculator-layout">
+          <form id="calculatorForm" class="panel form-panel">
+            <div id="mainFields"></div>
+            <details class="advanced">
+              <summary>Erweiterte Einstellungen</summary>
+              <p>Hier kannst du bestätigte Beiträge, Steuern und Zahlen zur deutschen UG hinterlegen.</p>
+              <div id="advancedFields"></div>
+            </details>
+            <div class="form-actions">
+              <a href="#results" class="primary mobile-results">Ergebnis ansehen <span aria-hidden="true">↓</span></a>
+              <button id="reset" class="quiet" type="button">Eingaben und Checkliste zurücksetzen</button>
+            </div>
+            <p role="status" id="formStatus" class="form-status"></p>
+          </form>
+          <section id="results" class="panel results" aria-labelledby="resultHeading">
+            <div class="result-head"><div><p class="eyebrow">Dein Vergleich</p><h3 id="resultHeading">Verfügbar pro Monat</h3></div>
+              <button id="print" class="quiet" type="button">Als PDF drucken</button></div>
+            <p class="result-context" id="resultContext"></p>
+            <div id="bars" class="bars"></div>
+            <p id="conclusion" class="insight" aria-live="polite"></p>
+            <div id="highlights" class="highlights"></div>
+          </section>
+        </div>
+        <div id="resultCards" class="four-grid result-cards"></div>
+        <details class="panel comparison"><summary>Zahlen und Arbeitsmodelle im Detail vergleichen</summary><div id="comparison"></div></details>
       </section>
-      <section id="market">
-        <h2>Lohn und Markt</h2><div id="marketFields"></div><div id="marketOutput" class="note"></div>
-        <p><a href="https://www.salarium.bfs.admin.ch/" target="_blank" rel="noreferrer">BFS Salarium öffnen</a></p>
+      <section id="formation" class="section">
+        <div class="section-head"><div><p class="eyebrow">Gründung</p><h2>Was kostet eine eigene Firma?</h2></div>
+          <p>Einmalige Kosten und laufender Aufwand im Überblick. Die Beträge sind Orientierung oder die Werte aus deinem Rechner.</p></div>
+        <div id="formationCards" class="four-grid"></div>
+        <div id="keepUg" class="panel note"></div>
       </section>
-      <section id="profile"><h2>Persönliches Profil</h2><div id="baseProfileFields"></div><div id="profileFields"></div></section>
-      <section id="inputs">
-        <h2>Projekt und persönliche Situation</h2>
-        <p class="muted">Alle Startwerte sind Beispiele, keine Lohnangebote oder verbindlichen Steuerberechnungen. Die Steuer- und Kostenwerte sind frei gewählte Szenarien. Ersetze sie durch eigene Schätzungen oder geprüfte Beträge. Angaben zu Alter, Wohnort und Familie berechnen keine Tarife.</p>
-        <div id="fields"></div><div id="contractFields"></div><p id="calendarOutput"></p>
+      <section id="guide" class="section guide">
+        <div class="section-head"><div><p class="eyebrow">Schweiz-Ratgeber</p><h2>Gut vorbereitet starten</h2></div>
+          <p>Kurze Antworten mit amtlichen Quellen. Stand der Quellenprüfung: 7. Dezember 2026.</p></div>
+        <div id="faq" class="faq"></div>
+        <details class="panel sources"><summary>Alle offiziellen Quellen</summary><ul id="sourceList"></ul></details>
       </section>
-      <section id="models"><h2>Geschäftsmodelle</h2><div id="modelFields"></div><div id="moreModelFields"></div><div id="modelNotes"></div></section>
-      <section id="legal">
-        <h2>Rechtliche Machbarkeit zuerst prüfen</h2>
-        <div id="taxFields"></div><p>Für Bundes-, Kantons- und Gemeindesteuer den amtlichen Rechner verwenden und den bestätigten Projektbetrag übernehmen. Quellensteuer mit der endgültigen Steuer abstimmen. Pensionskasse und Unfallversicherung stammen aus der Lohnabrechnung oder dem Angebot.</p><div id="warnings" class="note"></div>
-        <p><b>Anstellung:</b> Bei Schweizer Wohnsitz gilt für EU/EFTA-Angehörige bei einem kurzfristigen Stellenantritt bis zu drei Monaten das Meldeverfahren. Danach kommt bei einem Vertrag unter einem Jahr der Ausweis L infrage, bei mindestens einem Jahr oder unbefristetem Vertrag der Ausweis B. Bei EU/EFTA-Wohnsitz ausserhalb der Schweiz und mindestens wöchentlicher Rückkehr kommt der Ausweis G infrage. Vor Arbeitsbeginn mit dem Kanton klären.</p>
-        <p><b>Einzelfirma:</b> Nachweis tatsächlicher Selbstständigkeit, eigener Organisation und Risiken. Ein einzelner Kunde ist ein Warnsignal, nicht automatisch ein Ausschluss. Unbeschränkte persönliche Haftung. Handelsregister grundsätzlich ab CHF 100'000 Jahresumsatz bei kaufmännischem Gewerbe.</p>
-        <p><b>Deutsche UG:</b> 90 effektive Arbeitstage pro Kalenderjahr im Meldeverfahren sind keine allgemeine Jahresarbeitsbewilligung. Längere Dienstleistung erfordert gesonderte Abklärung; ausländischer Personalverleih in die Schweiz ist verboten. Betriebsstätte, Geschäftsleitung, A1 und Sozialversicherung prüfen. Bei der UG auch die gesetzliche Rücklage gemäss § 5a GmbHG und die tatsächlich verfügbare Ausschüttung berücksichtigen.</p>
-        <p><b>Schweizer GmbH:</b> CHF 20'000 Stammkapital (kein laufender Aufwand), Vertretung mit Schweizer Wohnsitz, Buchhaltung und Lohnabrechnung. Dividenden sind nicht automatisch steuerfrei. Die Gründung ersetzt keine Bewilligung. Ausschüttungen setzen ausschüttbaren Gewinn und einen Beschluss voraus. Der Rechner ermittelt keine Verrechnungssteuer, Rückerstattung oder DBA-Entlastung.</p>
-        <p><b>Steuern:</b> Wohnung allein entscheidet nicht über DBA-Ansässigkeit. Bei steuerlichen Grenzgängern nach DBA CH–DE grundsätzlich bis 4,5 % Schweizer Quellensteuer mit Anrechnung in Deutschland. Bei einer Beschäftigung während des ganzen Kalenderjahrs entfällt die Grenzgängereigenschaft bei mehr als 60 beruflich bedingten Nichtrückkehrtagen. Bei Teiljahr kann die Grenze anteilig gelten. Keine automatische Anwendung auf Selbstständige. Quellensteuer nicht nochmals als endgültige Gesamtsteuer addieren. Das BAG nennt für ein Befreiungsgesuch im Rahmen des Optionsrechts grundsätzlich drei Monate ab Beginn der Erwerbstätigkeit. Zuständigkeit und Unterstellung separat prüfen.</p>
-        <p><b>UG in Deutschland:</b> Körperschaftsteuer nach § 23 KStG und Gewerbesteuer mit Gemeindehebesatz getrennt ermitteln. Bei zusätzlicher Schweizer Betriebsstätte und bei Geschäftsführerlohn oder Ausschüttungen das DBA sowie die persönliche Besteuerung abklären. Nur den bestätigten Privatbetrag in den Vergleich übernehmen.</p>
-        <p><b>MWST:</b> Normalsatz 8,1 %, grundsätzlich Anmeldung ab CHF 100'000 relevantem weltweitem Jahresumsatz. Rechner behandelt Honorar ohne MWST als Umsatz; MWST ist kein Gewinn. Auslandsfälle und Vorsteuer separat klären.</p>
+      <section id="checklist" class="section">
+        <div class="section-head"><div><p class="eyebrow">Vertragsgespräch</p><h2>Elf Fragen für deine Verhandlung</h2></div>
+          <p>Hake geklärte Punkte ab. Deine Checkliste bleibt auf diesem Gerät.</p></div>
+        <div class="panel checklist-panel"><p id="progress" aria-live="polite"></p><div id="checklistItems"></div></div>
       </section>
-      <section id="costs"><h2>Wohn- und Lebenshaltungskosten</h2><div id="costFields"></div><div id="moreCostFields"></div><p id="costOutput"></p><p id="rentReference" class="note"></p><p><a href="https://statistik.admin.ch/de/asset/36398542" rel="noreferrer" target="_blank">BFS-Bestandsmieten nach Kanton und Bezugsdauer (2020–2024)</a>. Nettomieten bestehender Verträge sind eine Orientierung und bilden keine Preise für Serviced Apartments ab.</p></section>
-      <section id="scenarios"><h2>Szenariovergleich</h2>
-        <div class="actions"><label>Szenarioname <input id="scenarioName" maxlength="80"></label>
-          <label>Vertragsmodell <select id="scenarioModel"></select></label>
-          <button id="addScenario">Szenario speichern</button><button class="secondary" id="csv">Ergebnisse als CSV</button></div>
-        <div id="scenarioList"></div><div id="scenarioChart"></div>
-        <h3>Sensitivität</h3><div id="sensitivityControls"></div><div id="sensitivityChart"></div>
-      </section>
-      <section id="negotiation">
-        <h2>Checkliste für das Gespräch</h2>
-        <div id="negotiationOutput"></div><div id="negotiationFields"></div><button class="secondary" id="printNegotiation">Verhandlungsübersicht drucken</button><div class="check" id="checks"></div>
-        <p class="muted">Verhandlungsanker aus dem Modell: CHF 140'000–160'000 Jahreslohn oder CHF 120–150/Stunde exkl. MWST als Rechenbeispiele, nicht als bestätigte Marktpreise.</p>
-      </section>
-      <section id="recommendation"><h2>Persönliche Entscheidungshilfe</h2><div id="priorityFields"></div><div id="recommendationOutput"></div></section>
-      <section id="sources">
-        <h2>Offizielle Stellen und Rechner</h2>
-        <div class="links" id="links"></div>
-      </section>
-      <footer>Planungsmodell, keine verbindliche Steuer-, Rechts- oder Sozialversicherungsberatung. Keine Datenübertragung an einen Server. Eingaben werden automatisch in diesem Browser gespeichert. Auf gemeinsam genutzten Geräten können sie über «Alle persönlichen Daten löschen» entfernt werden.</footer>
-    </main></div>
-    <script src="model.js" defer></script>
-    <script src="script.js" defer></script>
-    <script src="dashboard.js" defer></script>
-  </body>
+    </div>
+  </main>
+  <footer class="shell footer">
+    <a class="brand" href="#start"><span class="swiss-mark" aria-hidden="true"></span>SwissWork</a>
+    <p>Der Vergleich dient der Planung. Steuern, Bewilligung und Versicherungen für dein konkretes Angebot separat abklären.</p>
+  </footer>
+</body>
 </html>

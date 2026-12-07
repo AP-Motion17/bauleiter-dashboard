@@ -7,3 +7,6 @@ Bauleiter_Eingaben*.json
 
 Bauleiter_Ergebnisse*.csv
 __pycache__/
+.swisswork-test/
+*.local.json
+chrome-profile/
