@@ -30,3 +30,7 @@ Bei der UG sind alle Beträge pro Projekt und in CHF zu erfassen. Entweder best�
 - [Salarium](https://www.salarium.bfs.admin.ch/) und [Priminfo](https://www.priminfo.admin.ch/) zur individuellen Orientierung. SwissWork ruft externe Rechner nicht automatisch auf und übergibt ihnen keine persönlichen Eingaben.
 
 Quellen geprüft am 7. Dezember 2026.
+
+## Schweizer Quellensteuer in der Lohnübersicht
+
+Die Orientierung zeigt bei bestätigtem steuerlichem Grenzgängerstatus nach DBA und vorhandener Ansässigkeitsbescheinigung Gre-1 die Obergrenze von 4,5 % des Bruttolohns. Ein tatsächlicher Schweizer Monatsabzug kann separat eingetragen werden und hat Vorrang. Beides dient der Erklärung und ändert das Ergebnis nicht. Im Ergebnis zählt die geschätzte oder bestätigte persönliche Gesamtsteuer. Schweizer Quellensteuer, die in Deutschland angerechnet wird, nicht doppelt erfassen. Die Monatsbeträge sind Durchschnittswerte, insbesondere bei 13. Monatslohn und Bonus.

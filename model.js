@@ -11,7 +11,7 @@ const defaults = Object.freeze({
   rateUnit: 'hour', rate: 130, currency: 'CHF', exchange: 0.95, billable: null, soleCosts: 12000,
   rent: 2000, health: 450, food: 800, travel: 400, other: 150,
   residence: '', commute: '', age: null, civil: '', children: null,
-  year: '2026', pk: 10000, otherPayroll: 1, wageTax: 20, wageTaxCHF: null,
+  year: '2026', withholdingStatus: 'open', withholdingCHF: null, pk: 10000, otherPayroll: 1, wageTax: 20, wageTaxCHF: null,
   soleSetup: 500, soleInsurance: 0, soleAccounting: 0, soleSocial: 11, soleSocialCHF: null,
   solePension: 15000, soleTax: 25, soleTaxCHF: null,
   gRate: null, gSetup: 2500, gCosts: 16000, gSalary: 130000, gPk: 10000,
@@ -29,6 +29,15 @@ function wages(annual, pension, other, period, rates) {
   const alv = Math.min(rates.cap, annual) * rates.alv * period;
   const extra = pct(annual, other) * period;
   return { ahv, alv, pension: pension * period, extra, total: ahv + alv + pension * period + extra };
+}
+
+function withholdingEstimate(s, gross) {
+  if (s.withholdingCHF != null) {
+    return { amount: s.withholdingCHF * s.months, basis: 'manual' };
+  }
+  // The treaty ceiling is informational and never part of the cash-flow model.
+  if (s.withholdingStatus === 'confirmed') return { amount: gross * 0.045, basis: 'cap' };
+  return { amount: null, basis: 'open' };
 }
 
 function calculate(s) {
@@ -51,7 +60,7 @@ function calculate(s) {
   const netWage = salary - payroll.total - wageTax;
   const employee = {
     volume: salary, deductions: payroll.total, payroll, tax: wageTax, netWage, benefits,
-    net: netWage + benefits - living, setup: 0, running: 0,
+    withholding: withholdingEstimate(s, salary), net: netWage + benefits - living, setup: 0, running: 0,
   };
 
   const soleRunning = s.soleCosts + s.soleInsurance + s.soleAccounting;

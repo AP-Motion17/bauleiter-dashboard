@@ -9,6 +9,7 @@ const source = {
   g: ['SEM · Ausweis G', 'https://www.sem.admin.ch/de/ausweis-g-eu-efta-grenzgaengerbewilligung'],
   canton: ['SEM · Kantonale Migrations- und Arbeitsmarktbehörden', 'https://www.sem.admin.ch/de/kantonale-migrations-und-arbeitsmarktbehoerden'],
   estv: ['ESTV · Quellensteuer und kantonale Tarife', 'https://www.estv.admin.ch/de/quellensteuer'],
+  baselTax: ['Basel-Stadt · Quellensteuertabellen', 'https://www.bs.ch/themen/arbeit-und-steuern/quellensteuer/informationen-zur-quellensteuer'],
   tax: ['ESTV · Amtlicher Steuerrechner', 'https://swisstaxcalculator.estv.admin.ch/?lang=de'],
   addresses: ['ch.ch · Kantonale und kommunale Behörden', 'https://www.ch.ch/de/sicherheit-und-recht/behordenadressen/'],
   vat: ['ESTV · MWST-Steuerpflicht', 'https://www.estv.admin.ch/de/mwst-steuerpflicht'],

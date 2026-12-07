@@ -60,7 +60,14 @@ const extraGroups = [
     field('pk', 'Persönlicher Pensionskassenbeitrag pro Jahr in CHF', { step: 1 }),
     field('otherPayroll', 'Weitere Lohnabzüge inkl. Unfallversicherung in %', { max: 100 }),
     field('wageTax', 'Geschätzte persönliche Steuer in %', { max: 100 }),
-    field('wageTaxCHF', 'Bestätigte persönliche Gesamtsteuer pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung' }),
+    field('wageTaxCHF', 'Bestätigte persönliche Gesamtsteuer pro Jahr in CHF', { placeholder: 'Optional; ersetzt Schätzung', hint: 'Gesamtbelastung nach Anrechnung erfassen. Schweizer Quellensteuer nicht nochmals addieren.' }),
+    field('withholdingStatus', 'Steuerlicher Grenzgängerstatus nach DBA CH–DE', {
+      options: [option('open', 'Status offen oder anderer Tarif'), option('confirmed', 'Bestätigt, Gre-1 liegt vor')],
+      hint: 'Nur für die separate Quellensteuer-Orientierung.',
+    }),
+    field('withholdingCHF', 'Bestätigte Schweizer Quellensteuer pro Monat in CHF', {
+      placeholder: 'Optional', hint: 'Den Monatsdurchschnitt aus der Lohnabrechnung eintragen. Dieser Betrag wird separat angezeigt.',
+    }),
   ]],
   ['Einzelfirma', [
     field('soleSetup', 'Einmalige Gründungskosten in CHF'),
@@ -254,7 +261,11 @@ function drawTable(result) {
   const [a,b,c,d] = result.models;
   const fin = [
     ['Bruttolohn / Firmenumsatz', ...result.models.map(x => fmt(x.volume))],
-    ['Sozialabgaben und Vorsorge / pers. Abzüge', fmt(a.deductions), fmt(b.social == null ? null : b.social + b.pension), fmt(c.deductions), fmt(d.deductions)],
+    ['Lohnabzüge insgesamt', fmt(a.deductions), '–', fmt(c.deductions), fmt(d.deductions)],
+    ['Einzelfirma: Sozialabgaben', '–', fmt(b.social) + (state.soleSocialCHF == null ? ` · ${number.format(state.soleSocial)} % Modell` : ' · bestätigt'), '–', '–'],
+    ['Einzelfirma: eigene Vorsorge', '–', fmt(b.pension), '–', '–'],
+    ['Geschäftskosten im Projekt ohne Gründung', '–', fmt(b.running * result.months / 12), fmt(c.running * result.months / 12), fmt(state.ugCosts)],
+    ['Gründung im Projekt', fmt(a.setup), fmt(b.setup), fmt(c.setup), '–'],
     ['Persönliche Steuer', ...result.models.map(x => fmt(x.tax))],
     ['Persönlicher Nettolohn / bestätigter UG-Zufluss', fmt(a.netWage), '–', '–', fmt(d.netWage)],
     ['Arbeitgeberleistungen netto', fmt(a.benefits), '–', '–', '–'],
@@ -273,6 +284,47 @@ function drawTable(result) {
       .map(([label,key]) => [label, ...modelsInfo.map(m => m[key])]),
     ['Einmalige Gründungskosten', ...result.models.map(row => fmt(row.setup))]];
   element('comparison').innerHTML = makeTable('Modellrechnung über die Projektdauer', fin) + makeTable('Was sich im Alltag unterscheidet', qualitative);
+}
+
+function drawPayslip(result) {
+  const { months, living } = result;
+  const employee = result.models[0];
+  const rates = contributionRates[state.year];
+  const { ahv, alv, pension, extra } = employee.payroll;
+  const asPercent = new Intl.NumberFormat('de-CH', { style: 'percent', maximumFractionDigits: 2 });
+  const effective = amount => employee.volume > 0 ? asPercent.format(amount / employee.volume) + ' vom Brutto' : '–';
+  const taxableBase = Math.max(0, employee.volume - employee.deductions);
+  const taxBasis = state.wageTaxCHF == null
+    ? `${asPercent.format(state.wageTax / 100)} auf ${fmt(taxableBase)} nach Lohnabzügen · Modell`
+    : `${effective(employee.tax)} · eigener bestätigter Betrag`;
+  const rows = [
+    ['Bruttolohn inkl. Bonus', 'Lohn vor Abzügen', employee.volume],
+    ['AHV / IV / EO', `${asPercent.format(rates.ahv)} vom Bruttolohn`, -ahv],
+    ['Arbeitslosenversicherung (ALV)', `${asPercent.format(rates.alv)} bis ${fmt(rates.cap)} versicherter Jahreslohn`, -alv],
+    ['Pensionskasse (BVG)', `${effective(pension)} · eingetragener Jahresbetrag ${fmt(state.pk)}`, -pension],
+    ['Weitere Lohnabzüge, z. B. Unfallversicherung', `${asPercent.format(state.otherPayroll / 100)} vom Bruttolohn · Modell/Eingabe`, -extra],
+    ['Persönliche Gesamtsteuer', taxBasis, -employee.tax],
+    ['Nettolohn nach Modellsteuer', '', employee.netWage],
+    ['Netto-Spesen und Unterkunftsbeitrag', '', employee.benefits],
+    ['Private Kosten inkl. Krankenkasse', 'Kein Lohnabzug', -living],
+    ['Verfügbar nach allen erfassten Kosten', '', employee.net],
+  ];
+  element('paySlip').innerHTML = `<div class="table-scroll" tabindex="0" role="region" aria-label="Abzüge der Schweizer Anstellung">
+    <table class="payslip"><thead><tr><th scope="col">Position</th><th scope="col">Satz oder Grundlage</th>
+      <th scope="col">Pro Monat</th><th scope="col">Ganzes Projekt</th></tr></thead>
+      <tbody>${rows.map(([label, basis, amount]) => `<tr><th scope="row">${label}</th><td>${basis || '–'}</td>
+        <td>${fmt(amount / months)}</td><td>${fmt(amount)}</td></tr>`).join('')}</tbody></table></div>`;
+  const estimate = employee.withholding;
+  const maximum = employee.volume * 0.045;
+  const sentence = estimate.basis === 'manual'
+    ? `Deine Eingabe: <strong>${fmt(estimate.amount / months)} pro Monat</strong> (${effective(estimate.amount)}).`
+    : estimate.basis === 'cap'
+      ? `Bei bestätigtem DBA-Grenzgängerstatus und Gre-1: <strong>bis zu ${fmt(maximum / months)} pro Monat</strong> bzw. ${fmt(maximum)} im Projekt (4,5 % vom Bruttolohn). Der tatsächliche Tarif kann tiefer sein.`
+      : `Der genaue Schweizer Abzug ist noch offen. Falls der steuerliche DBA-Grenzgängerstatus bestätigt wird und Gre-1 vorliegt, wären 4,5 % hier <strong>höchstens ${fmt(maximum / months)} pro Monat</strong>. ${state.canton ? 'Arbeitskanton: ' + escapeText(state.canton) + '.' : ''}`;
+  element('withholding').innerHTML = `<h4>Wie viel Schweizer Quellensteuer?</h4><p>${sentence}</p>
+    <p>Die 4,5 % sind eine Obergrenze für einen bestimmten DBA-Fall. Bei steuerlichem Grenzgängerstatus wird der Schweizer Abzug grundsätzlich auf die deutsche Steuer angerechnet. Ohne bestätigten Status klärt die Lohnbuchhaltung den Tarif anhand von Kanton, Lohn, Zivilstand und weiteren Angaben.</p>
+    <p>Diese Zeile ist eine Orientierung und wird <strong>nicht zusätzlich</strong> von deinem Ergebnis abgezogen. Die gesamte persönliche Steuer stellst du unter «Erweiterte Einstellungen → Schweizer Anstellung» ein.</p>
+    <p class="source-line">${sourceLinks(state.canton === 'BS' ? ['baselTax', 'estv', 'bmf'] : ['estv', 'bmf'])}</p>`;
 }
 
 function drawFormation(result) {
@@ -326,6 +378,7 @@ function update(instant = false) {
   latest = calculate(state);
   drawSummary(latest, instant);
   drawCards(latest);
+  drawPayslip(latest);
   drawTable(latest);
   drawFormation(latest);
 }

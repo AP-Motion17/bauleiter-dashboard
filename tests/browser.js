@@ -19,6 +19,11 @@ try {
   assert('No division by zero for day rate', run({ weekHours:0, rateUnit:'day' }).models[1].net === null);
   assert('Housing never double-counted', run({ accommodation:3000 }).models[0].net === base.models[0].net + 24000);
   assert('Partial housing and other expenses', run({ accommodation:1000, expenses:200 }).models[0].benefits === 14400);
+  const dba = run({ withholdingStatus:'confirmed' });
+  assert('DBA maximum on gross', close(dba.models[0].withholding.amount, 6300));
+  assert('Withholding never double-subtracted', dba.models[0].net === base.models[0].net);
+  assert('Actual withholding overrides estimate', run({ withholdingStatus:'confirmed', withholdingCHF:300 }).models[0].withholding.amount === 3600);
+  assert('Unconfirmed case open', base.models[0].withholding.amount === null);
   assert('Manual zero tax overrides model', run({ wageTaxCHF:0 }).models[0].tax === 0);
   assert('Confirmed annual tax prorating', run({ wageTaxCHF:20000, months:6 }).models[0].tax === 10000);
   assert('ALV cap', close(run({ salary:200000 }).models[0].payroll.alv, 1630.2));
@@ -41,6 +46,8 @@ try {
     input.dispatchEvent(new Event('input', { bubbles:true }));
   };
   assert('Four option and four result cards', element('optionCards').children.length === 4 && element('resultCards').children.length === 4);
+  assert('Payslip exposes individual rates', ['AHV / IV / EO','5.3','1.1','Pensionskasse'].every(label => element('paySlip').textContent.includes(label)));
+  assert('Withholding describes gross cap without assuming status', element('withholding').textContent.includes(fmt(525)) && element('withholding').textContent.includes('noch offen'));
   assert('Advanced fields are initially collapsed', !document.querySelector('.advanced').open);
   edit('accommodation', '1000');
   assert('Live housing calculation', latest.housingSaving === 1000);

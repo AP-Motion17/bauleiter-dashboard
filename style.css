@@ -214,3 +214,9 @@ thead th { background: var(--soft); }
   th, td { min-width: 0; padding: .28rem; }
   .table-scroll { overflow: visible; }
 }
+
+.compact { align-items: center; margin-bottom: .6rem; }
+.compact > p { font-size: .86rem; }
+.payslip :is(th,td):nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.payslip tbody tr:last-child { background: var(--accent-soft); font-weight: 750; }
+#withholding h4 { margin: 0 0 .35rem; }
