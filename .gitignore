@@ -4,3 +4,6 @@
 .env
 .env.*
 Bauleiter_Eingaben*.json
+
+Bauleiter_Ergebnisse*.csv
+__pycache__/

@@ -1,27 +1,30 @@
-# Pharma-Bauleiter-Dashboard CH–DE
+# Swiss Pharma · Projekt & Einkommen
 
-Vergleicht eine Schweizer Anstellung, Einzelfirma, GmbH und den bekannten persönlichen Nettozufluss einer deutschen UG über die gesamte Projektdauer. Alle Ergebnisse sind in CHF. Die Startwerte sind Beispiele.
+Statisches Entscheidungsdashboard für ein Schweizer Pharma-Bauprojekt mit persönlichen Vertragsangeboten und Vergleich von sechs Erwerbsmodellen. Es läuft ohne Konto, Framework, Datenbank, externe API oder kostenpflichtigen Dienst.
 
-## Lokal öffnen
+## Lokal starten und testen
 
-Im Projektordner `python3 -m http.server 8000 --bind 127.0.0.1` ausführen und im Browser [localhost](http://127.0.0.1:8000/) öffnen. Python dient ausschliesslich zum lokalen Vorschauen. Die Website selbst benötigt keinen Servercode und keine Bibliotheken.
+Im Projektordner `python3 -m http.server 8000 --bind 127.0.0.1` starten und [127.0.0.1:8000](http://127.0.0.1:8000/) öffnen. Die Adresse ist nur lokal erreichbar. Für Regressionstests `python3 tests/run.py` ausführen. Das Testskript startet Chromium oder Chrome mit einem temporären Profil. Mit `CHROME_BIN` lässt sich ein anderer Chromium-Pfad angeben.
 
-- `index.html` enthält Struktur und rechtliche Hinweise.
-- `style.css` enthält Layout, Smartphone- und Druckansicht.
-- `script.js` enthält Eingabefelder, Berechnung und lokale Speicherung.
+## Architektur
 
-## So rechnet das Modell
+- `index.html` enthält Navigation, Struktur und redaktionelle Hinweise.
+- `style.css` definiert die Desktop-, Mobil-, Dunkel- und Druckansicht.
+- `model.js` enthält Eingabedefinitionen, Kalenderlogik und gemeinsame Kostenfunktionen.
+- `script.js` berechnet den Vergleich und verwaltet das laufende Profil.
+- `dashboard.js` ergänzt amtliche Marktindikatoren, Szenarien, Diagramme, Empfehlung und Export.
+- [BERECHNUNGEN.md](BERECHNUNGEN.md) dokumentiert Formeln, Quellen und Grenzen.
 
-- **Anstellung:** Jahreslohn, Lohnabzüge und Vorsorge werden proportional zur Dauer gerechnet. Die ALV wird am jährlichen Modellplafond begrenzt und anteilig berechnet. Individuelle Abrechnungsfälle und Kalenderjahreswechsel separat prüfen.
-- **Einzelfirma:** Verrechenbare Stunden × Honorar ohne MWST, abzüglich Geschäfts- und Gründungskosten, Sozialabgaben, Vorsorge und Modellsteuer. Der Break-even invertiert dieselbe Rechnung in der gewählten Honorarwährung.
-- **GmbH:** Umsatz und Firmenaufwand bestimmen Gewinn und Gewinnsteuer. Privat zählen Nettolohn und modellierte Ausschüttung. Ein Firmenverlust wird für den Vergleich als vollständig privat finanziert ausgewiesen. Einbehaltener Gewinn und Stammkapital zählen nicht zum privat verfügbaren Betrag.
-- **UG:** Den erwarteten persönlichen Zufluss nach Steuern, Abgaben und allfälligem privatem Finanzierungsbedarf für das ganze Projekt eingeben. Die Rücklage, Firmensteuer und Ausschüttung separat mit der Buchhaltung klären. Das Feld kann leer bleiben und akzeptiert auch einen negativen Zufluss.
-- **Private Kosten:** Monatliche Kosten werden für alle Varianten mit der Projektlaufzeit multipliziert. Modellabhängige Netto-Erstattungen nur einmal erfassen. Modellsteuern sind effektive Prozentsätze auf den angezeigten Modellgrundlagen, keine amtlichen Tarife. Für ein Angebot die absoluten Steuern und Abgaben separat bestimmen und die Modellwerte entsprechend anpassen.
+Die JavaScript-Dateien werden in dieser Reihenfolge geladen: Modell, Rechner, Dashboard. Die Website enthält keine Drittanbieter-Ressourcen. Behördenlinks öffnen separate Seiten, denen keine Formulareingaben übergeben werden.
 
-Die Fachlinks im Dashboard führen zu offiziellen Schweizer und deutschen Stellen. Stand der Prüfung: 7. Dezember 2026.
+## Arbeiten mit dem Dashboard
 
-## Datenschutz und Veröffentlichung
+Die Beispielwerte können mit persönlichen Angeboten überschrieben werden. Im Szenariovergleich bis zu 30 Angebote mit unterschiedlichen Modellen speichern. Die Entscheidungshilfe berücksichtigt nur Varianten, deren rechtliche Plausibilität selbst als geprüft markiert wurde. Änderungen werden lokal im Browser gespeichert. JSON sichert die Eingaben und Szenarien, CSV exportiert die Vergleichsergebnisse. Die browserbasierte Druckfunktion erstellt einen PDF-Bericht oder eine einzelne Verhandlungsübersicht.
 
-Eingaben bleiben im Arbeitsspeicher des Browsers und werden nur auf Wunsch per localStorage gespeichert. Exportierte JSON-Dateien können persönliche Daten enthalten und gehören nicht ins Repository. Es gibt keine extern geladenen Schriftarten, Tracking-Skripte oder API-Aufrufe.
+## Quellen pflegen
 
-Für GitHub Pages gehören `index.html`, `style.css`, `script.js`, `README.md` und `.gitignore` in das Stammverzeichnis von `main`. Unter **Settings → Pages** als Quelle **Deploy from a branch → main → / (root)** auswählen. Alle benötigten Ressourcen sind relativ verlinkt.
+Die Datenstände für Lohnstatistik, Mietstatistik und Sozialbeiträge sind getrennt. Branchenwerte stehen in `marketData` in `dashboard.js`. Dort nur belegte Werte ergänzen und Erhebungsjahr, Definition sowie Link konsistent aktualisieren. Beitragssätze und Plafond vor einem Jahreswechsel anhand der amtlichen Übersicht kontrollieren. Abweichungen lassen sich im Dashboard je Projekt erfassen. Standort, Steuersätze und Behördenlinks aktualisieren, bevor das Quellenstand-Datum geändert wird.
+
+## GitHub Pages
+
+Nach lokaler Prüfung und Freigabe Netzwerkdateien, Dokumentation und Tests in `main` übernehmen. **Settings → Pages → Deploy from a branch → main → / (root)**. Lokale HTML-Backups, persönliche JSON-/CSV-Dateien und temporäre Browserprofile nicht veröffentlichen. Nach dem Build [Dashboard](https://ap-motion17.github.io/bauleiter-dashboard/) öffnen und das Rendern der Diagramme und Eingabefelder prüfen.

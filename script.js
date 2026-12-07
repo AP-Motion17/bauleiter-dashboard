@@ -71,7 +71,7 @@ const links = [
   ['SEM – Personenfreizügigkeit FAQ', 'https://www.sem.admin.ch/de/faq-personenfreizuegigkeit'],
   ['ESTV – offizieller Steuerrechner', 'https://www.estv.admin.ch/de/steuerrechner-steuern-berechnen'],
   ['ESTV – Quellensteuer und Tarife', 'https://www.estv.admin.ch/de/quellensteuer'],
-  ['BMF – DBA Deutschland–Schweiz', 'https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Internationales_Steuerrecht/Staatenbezogene_Informationen/Laender_A_Z/Schweiz/1972-09-09-Schweiz-DBA.html?__act=savePage&__iDocId=177690'],
+  ['BMF – DBA Deutschland–Schweiz: Grenzgänger', 'https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Internationales_Steuerrecht/Staatenbezogene_Informationen/Laender_A_Z/Schweiz/2023-12-07-ansaessigkeitsbescheinigungen-und-arbeitgeberbescheinigung-ueber-die-nichtrueckkehr.pdf?__blob=publicationFile&v=4#page=10'],
   ['SIF – DBA-Änderung ab 2026', 'https://www.sif.admin.ch/de/inkrafttreten-des-aenderungsprotokolls-zum-doppelbesteuerungsabkommen-mit-deutschland'],
   ['AHV/IV – Beitragssätze 2026', 'https://www.ahv-iv.ch/Portals/0/adam/AHV-IV/Ypzfdm2t_km4jeHFYxWRdA/Document/Synoptische%20Tabelle%2020-1.pdf'],
   ['AHV/IV – Beitragsrechner', 'https://www.ahv-iv.ch/de/Sozialversicherungen/Alters-und-Hinterlassenenversicherung-AHV/Online-Rechner/Selbststaendigerwerbende'],
@@ -81,6 +81,17 @@ const links = [
   ['KMU-Portal – Schweizer GmbH', 'https://www.kmu.admin.ch/de/rechtsform-gesellschaft-mit-beschraenkter-haftung-gmbh'],
   ['Deutschland – UG-Rücklage (§ 5a GmbHG)', 'https://www.gesetze-im-internet.de/gmbhg/__5a.html'],
   ['SEM – Grenzgängerbewilligung', 'https://www.sem.admin.ch/de/ausweis-g-eu-efta-grenzgaengerbewilligung'],
+  ['SEM – Kantonale Migrations- und Arbeitsmarktbehörden', 'https://www.sem.admin.ch/de/kantonale-migrations-und-arbeitsmarktbehoerden'],
+  ['Deutschland – Körperschaftsteuergesetz', 'https://www.gesetze-im-internet.de/kstg_1977/BJNR025990976.html'],
+  ['Deutschland – Gewerbesteuergesetz', 'https://www.gesetze-im-internet.de/gewstg/GewStG.pdf'],
+  ['BFS – Bestandsmieten nach Kanton und Bezugsdauer', 'https://statistik.admin.ch/de/asset/36398542'],
+  ['ch.ch – Kantonale und kommunale Behörden', 'https://www.ch.ch/de/sicherheit-und-recht/behordenadressen/'],
+  ['ESTV – Amtlicher Einkommens- und Gewinnsteuerrechner', 'https://swisstaxcalculator.estv.admin.ch/?lang=de'],
+  ['BFS – Salarium', 'https://www.salarium.bfs.admin.ch/'],
+  ['SECO – Verzeichnis der bewilligten Schweizer Personaldienstleister', 'https://www.seco.admin.ch/de/private-arbeitsvermittlung-und-personalverleih'],
+  ['BSV – Sozialversicherungsbeiträge und Jahresübersichten', 'https://www.bsv.admin.ch/de/beitraege-im-ueberblick'],
+  ['Bund – Zefix Handelsregister', 'https://www.zefix.ch/de/search/entity/welcome'],
+  ['Fedlex – Schweizer Bundesrecht', 'https://www.fedlex.admin.ch/de/cc'],
   ['EasyGov – Unternehmensanmeldung', 'https://www.easygov.swiss/'],
   ['BAG – Krankenversicherung Grenzgänger', 'https://www.bag.admin.ch/de/krankenversicherung-grenzgaengerinnen-und-grenzgaenger-in-der-schweiz'],
   ['BAG – Prämienrechner', 'https://www.priminfo.admin.ch/'],
@@ -102,18 +113,28 @@ const status = message => { el('status').textContent = message; };
 let state = { ...defaults };
 
 function calculate(s) {
+  s = contractInputs(s);
   const year = s.months / 12;
   const hours = s.days * s.hours * year;
   const exchange = s.ratecur === 'EUR' ? s.currency : 1;
-  const living = (s.rent + s.travel + s.food + s.health + s.other) * s.months;
+  const expenses = projectExpenses(s);
+  const living = expenses.total;
   const pct = (amount, rate) => amount * rate / 100;
   const tax = (base, rate) => pct(Math.max(0, base), rate);
-  const payroll = (annual, pension, other) =>
-    (pct(annual, s.ahv + other) + pct(Math.min(annual, 148200), s.alv) + pension) * year;
+  const payroll = (annual, pension, other) => {
+    const periods = s.calendar.length ? s.calendar : [{ year: s.taxYear, factor: year }];
+    return periods.reduce((total, period) => {
+      const switched = s.newRateYear != null && period.year >= s.newRateYear;
+      const ahv = switched ? s.newAhv ?? s.ahv : s.ahv;
+      const alv = switched ? s.newAlv ?? s.alv : s.alv;
+      const cap = switched ? s.newAlvCap ?? s.alvCap : s.alvCap;
+      return total + (pct(annual, ahv + other) + pct(Math.min(annual, cap), alv) + pension) * period.factor;
+    }, 0);
+  };
 
   const salary = s.salary * year;
   const employeeDeductions = payroll(s.salary, s.pk, s.acc);
-  const employeeTax = tax(salary - employeeDeductions, s.etax);
+  const employeeTax = s.employeeTaxCHF ?? tax(salary - employeeDeductions, s.etax);
   const employeeReimbursement = s.ereimb * s.months;
   const employeeNet = salary - employeeDeductions - employeeTax + employeeReimbursement - living;
 
@@ -123,7 +144,7 @@ function calculate(s) {
   function soleAt(revenue) {
     const profit = revenue - soleCosts;
     const deductions = tax(profit, s.soc) + solePension;
-    const incomeTax = tax(profit - deductions, s.stax);
+    const incomeTax = s.soleTaxCHF ?? tax(profit - deductions, s.stax);
     return { deductions, incomeTax, net: profit - deductions - incomeTax + soleReimbursement - living };
   }
   const soleRevenue = hours * s.rate * exchange;
@@ -133,12 +154,12 @@ function calculate(s) {
   const companySalary = s.gsalary * year;
   const companyCosts = s.gcost * year + s.gsetup + pct(companySalary, s.gpay);
   const profit = companyRevenue - companyCosts - companySalary;
-  const profitTax = tax(profit, s.gtax);
+  const profitTax = s.companyTaxCHF ?? tax(profit, s.gtax);
   const dividend = pct(Math.max(0, profit - profitTax), s.dist);
   const retained = profit - profitTax - dividend;
   const funding = Math.max(0, -retained);
   const companyDeductions = payroll(s.gsalary, s.gpk, s.gacc);
-  const personalTax = tax(companySalary - companyDeductions, s.gpers) + pct(dividend, s.divtax);
+  const personalTax = s.companyPersonalTaxCHF ?? (tax(companySalary - companyDeductions, s.gpers) + pct(dividend, s.divtax));
   const companyPayout = companySalary + dividend;
   const companyNet = companyPayout - companyDeductions - personalTax - funding - living;
 
@@ -152,9 +173,28 @@ function calculate(s) {
     { name: 'DE UG', payout: s.ugnet, net: s.ugnet == null ? null : s.ugnet - living },
   ];
 
+  rows.push({
+    name: 'Anstellung + UG', gross: salary, deductions: employeeDeductions,
+    tax: s.parallelTaxCHF, extra: employeeReimbursement,
+    net: s.parallelNet == null || s.parallelTaxCHF == null ? null : employeeNet + s.parallelNet - s.parallelTaxCHF,
+  });
+  const payrollSalary = s.payGross == null
+    ? (s.payBudget == null ? null : Math.max(0, s.payBudget - s.payFee - s.payInsurance) / (1 + s.payEmployer / 100))
+    : s.payGross;
+  const payrollDeductions = payrollSalary == null ? null : payroll(payrollSalary, s.payPension, s.payOther);
+  const payrollTax = payrollSalary == null ? null
+    : (s.payTaxCHF ?? tax(payrollSalary * year - payrollDeductions, s.etax));
+  rows.push({
+    name: 'CH Payroll', gross: payrollSalary == null ? null : payrollSalary * year,
+    costs: payrollSalary == null ? null : (s.payFee + s.payInsurance + pct(payrollSalary, s.payEmployer)) * year,
+    payout: payrollSalary == null ? null : payrollSalary * year,
+    deductions: payrollDeductions, tax: payrollTax, extra: s.payReimbursement * s.months,
+    net: payrollSalary == null ? null : payrollSalary * year - payrollDeductions - payrollTax + s.payReimbursement * s.months - living,
+  });
+
   // Invert the same piecewise model used for the displayed sole-proprietor result.
-  const target = employeeNet + living - soleReimbursement;
-  const taxFactor = 1 - s.stax / 100;
+  const target = employeeNet + living - soleReimbursement + (s.soleTaxCHF ?? 0);
+  const taxFactor = s.soleTaxCHF == null ? 1 - s.stax / 100 : 1;
   const socialFactor = 1 - s.soc / 100;
   const beforeTax = target <= 0 ? target : taxFactor > 0 ? target / taxFactor : Infinity;
   const afterSocial = beforeTax + solePension;
@@ -162,11 +202,24 @@ function calculate(s) {
   const requiredRevenue = Math.max(0, soleCosts + requiredProfit);
   const breakEven = hours > 0 && Number.isFinite(requiredRevenue)
     ? Math.ceil(requiredRevenue / hours / exchange * 100 - 1e-9) / 100 : null;
-  return { rows, living, hours, retained, profitTax, breakEven };
+  function employerAt(annual) {
+    const gross = annual * year;
+    const deductions = payroll(annual, s.pk, s.acc);
+    return gross - deductions - (s.employeeTaxCHF ?? tax(gross - deductions, s.etax)) + employeeReimbursement - living;
+  }
+  const salaryEquivalent = lowerBound(employerAt, sole.net);
+  return { rows, living, hours, retained, profitTax, breakEven, requiredRevenue, salaryEquivalent,
+    expenses, months: s.months, salaryAnnual: s.salary };
 }
 
 function draw() {
-  el('fields').innerHTML = groups.map(([title, entries]) => `
+  const [project, ...remaining] = groups;
+  const profileIds = new Set(['place', 'res', 'age', 'family', 'kids', 'nights']);
+  const ordered = [
+    ['Dauer und Arbeitsumfang', project[1].filter(([id]) => !profileIds.has(id))], ...remaining,
+    ['Wohnsitz und Rückkehr', project[1].filter(([id]) => profileIds.has(id))],
+  ];
+  const markup = ordered.map(([title, entries]) => `
     <fieldset><legend>${title}</legend><div class="grid">
       ${entries.map(([id, label, value, min, max]) => `
         <label class="field">${label}${Array.isArray(min)
@@ -175,7 +228,11 @@ function draw() {
           : `<input type="number" id="${id}" step="any" min="${min ?? 0}" max="${max ?? 100000000}" ${value === null ? '' : 'required'}>`}
         </label>
       `).join('')}
-    </div></fieldset>`).join('');
+    </div></fieldset>`);
+  el('fields').innerHTML = markup.slice(0, 3).join('');
+  el('modelFields').innerHTML = markup[3];
+  el('costFields').innerHTML = markup[4];
+  el('baseProfileFields').innerHTML = markup[5];
   for (const [id, , defaultValue] of fields) {
     const input = el(id);
     input.value = state[id] ?? '';
@@ -185,6 +242,7 @@ function draw() {
           : input.value === '' ? null : input.valueAsNumber;
       }
       render();
+      if (typeof saveAutomatic === 'function') saveAutomatic();
     });
   }
   el('checks').innerHTML = checks.map((label, i) =>
@@ -195,17 +253,20 @@ function draw() {
 }
 
 function render() {
-  const { rows, living, hours, retained, profitTax, breakEven } = calculate(state);
-  const valid = fields.every(([id]) => el(id).validity.valid);
+  const result = calculate(state);
+  const { rows, living, hours, retained, profitTax, breakEven } = result;
+  if (typeof renderDashboard === 'function') renderDashboard(result);
+  const valid = fields.every(([id]) => el(id).validity.valid) && allExtraFields.every(([id]) => !el(id) || el(id).validity.valid);
   const ranked = rows.filter(row => row.net !== null);
-  const best = Math.max(...ranked.map(row => row.net));
+  const eligible = ranked.filter(row => isCleared(rows.indexOf(row)));
+  const best = Math.max(...eligible.map(row => row.net));
   el('cards').innerHTML = rows.map(({ name, net }) => `
-    <div class="metric"><small>${name}</small><strong>${net === null ? 'Offen' : fmt(net / state.months)}</strong>
+    <div class="metric"><small>${name}</small><strong>${net === null ? 'Offen' : fmt(net / result.months)}</strong>
     <small>${net === null ? 'Nettozufluss eintragen' : 'Pro Monat verfügbar'}</small>
     ${net === null ? '' : `<p>${fmt(net)} im Projekt</p>`}</div>`).join('');
-  const bestNames = ranked.filter(row => Math.abs(row.net - best) < 0.005).map(row => row.name);
+  const bestNames = eligible.filter(row => Math.abs(row.net - best) < 0.005).map(row => row.name);
   el('verdict').textContent = valid
-    ? `Höchster Modellwert: ${bestNames.join(' und ')}. Rechtliche Machbarkeit separat prüfen.`
+    ? (bestNames.length ? `Höchster Modellwert unter deinen als geprüft markierten Varianten: ${bestNames.join(' und ')}.` : 'Die rechtliche Machbarkeit ist noch offen. Siehe Entscheidungshilfe.')
     : 'Bitte korrigiere die markierten Eingaben. Die Rechnung zeigt bis dahin die letzten gültigen Werte.';
   const lines = [
     ['Bruttolohn / Umsatz', 'gross'], ['Geschäftskosten inkl. Arbeitgeberabgaben', 'costs'],
@@ -220,15 +281,15 @@ function render() {
   ).join('')}</tbody>`;
   const threshold = breakEven === null ? 'unter diesen Eingaben nicht erreichbar oder ohne verrechenbare Stunden'
     : hourlyMoney(state.ratecur).format(breakEven) + ' pro Stunde exkl. MWST';
-  el('breakEven').textContent = `Verrechenbare Stunden: ${Math.round(hours)}. Break-even Einzelfirma gegenüber Anstellung: ${threshold}. Private Kosten: ${fmt(living / state.months)} pro Monat. GmbH: Gewinnsteuer ${fmt(profitTax)}, ${retained < 0 ? 'privater Finanzierungsbedarf' : 'einbehaltener Gewinn'} ${fmt(Math.abs(retained))}. Stammkapital separat vorsehen.`;
+  el('breakEven').textContent = `Verrechenbare Stunden: ${Math.round(hours)}. Break-even Einzelfirma gegenüber Anstellung: ${threshold}. Private Kosten: ${fmt(living / result.months)} pro Monat. GmbH: Gewinnsteuer ${fmt(profitTax)}, ${retained < 0 ? 'privater Finanzierungsbedarf' : 'einbehaltener Gewinn'} ${fmt(Math.abs(retained))}. Stammkapital separat vorsehen.`;
   el('warnings').textContent = 'Melde- und Nichtrückkehrtage je Kalenderjahr prüfen. Verrechenbare Stunden sind keine amtliche Zählung. Die Schweizer Lohnabzüge gelten nur bei Schweizer Sozialversicherungsunterstellung. Bei Selbstständigen gilt 2026 für AHV/IV/EO grundsätzlich der Höchstsatz von 10 % mit sinkender Skala unter CHF 60’500. Die Eingabe umfasst modellhaft auch weitere Abgaben und ersetzt den Beitragsrechner der Ausgleichskasse nicht.';
 }
 
 function snapshot() {
-  if (!fields.every(([id]) => el(id).validity.valid)) {
+  if (!fields.every(([id]) => el(id).validity.valid) || allExtraFields.some(([id]) => el(id) && !el(id).validity.valid)) {
     throw new Error('Bitte korrigiere zuerst die markierten Eingaben.');
   }
-  return { version: 2, state, checks: checks.map((_, i) => el('c' + i).checked) };
+  return { version: 3, state, extra: readExtra(), checks: checks.map((_, i) => el('c' + i).checked) };
 }
 
 function restore(data) {
@@ -236,7 +297,7 @@ function restore(data) {
     throw new Error('Ungültige Eingabedatei.');
   }
   const next = { ...defaults };
-  if (data.version !== 2) {
+  if ((data.version ?? 1) < 2) {
     next.grate = Number.isFinite(data.state.rate)
       ? data.state.rate * (data.state.ratecur === 'EUR' ? data.state.currency : 1) : defaults.grate;
     if (!Number.isFinite(next.grate) || next.grate < 0 || next.grate > 100000000) next.grate = defaults.grate;
@@ -245,7 +306,7 @@ function restore(data) {
   }
   for (const [id, , original, min, max] of fields) {
     let value = data.state[id];
-    if (id === 'ugnet' && data.version !== 2 && value === -1) value = null;
+    if (id === 'ugnet' && (data.version ?? 1) < 2 && value === -1) value = null;
     if (original === null && value === null ||
         typeof original === 'string' && typeof value === 'string' &&
           (Array.isArray(min) ? min.includes(value) : value.length <= 120) ||
@@ -255,6 +316,7 @@ function restore(data) {
     }
   }
   state = next;
+  restoreExtra(data.extra);
   draw();
   if (Array.isArray(data.checks)) {
     checks.forEach((_, i) => { el('c' + i).checked = data.checks[i] === true; });
@@ -272,7 +334,7 @@ function save() {
 
 function exportData() {
   try {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...snapshot(), scenarios: typeof scenarios === 'undefined' ? [] : scenarios }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'Bauleiter_Eingaben.json';
@@ -290,7 +352,9 @@ el('import').addEventListener('change', async event => {
     const file = input.files[0];
     if (!file) return;
     if (file.size > 262144) throw new Error('Die Eingabedatei ist zu gross.');
-    restore(JSON.parse(await file.text()));
+    const data = JSON.parse(await file.text());
+    restore(data);
+    if (typeof importScenarioArchive === 'function') importScenarioArchive(data.scenarios);
     status('Eingaben importiert. Zum dauerhaften Speichern lokal speichern.');
   } catch {
     status('Import fehlgeschlagen. Bitte eine exportierte JSON-Datei auswählen.');
@@ -302,6 +366,7 @@ el('import').addEventListener('change', async event => {
 function reset() {
   if (!confirm('Eingaben auf Beispielwerte zurücksetzen und lokal gespeicherte Werte löschen?')) return;
   state = { ...defaults };
+  restoreExtra();
   draw();
   try {
     localStorage.removeItem(storageKey);
